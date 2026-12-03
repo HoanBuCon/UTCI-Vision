@@ -289,7 +289,100 @@ def fig_data():
     d.write()
 
 
+# ============================================================ 4. kiến trúc YOLO11s (theo yolo11.yaml, thang s, 27 lớp, ảnh 960)
+C_CONV, C_C3K2, C_SPPF, C_PSA, C_UP, C_DET = "#ffffff", "#D6E9F5", "#FBE6C2", "#EBDDF0", "#EDEDED", "#D4EFE6"
+
+
+def _blk(d, cx, cy, w, h, title, sub="", fill=C_CONV, size=12):
+    return d.box(cx - w / 2, cy - h / 2, w, h, title, sub, fill=fill, title_size=size)
+
+
+def _cat(d, cx, cy, idx=""):
+    i = d.vertex(cx - 13, cy - 13, 26, 26, "C",
+                 f"ellipse;html=1;{FONT}fontSize=12;fontStyle=1;fontColor={INK};fillColor={C_UP};strokeColor={INK};strokeWidth=1.3;")
+    if idx:
+        d.text(cx - 40, cy - 30, 30, 14, idx, 11, color=MUTED, align="right")
+    return i
+
+
+def fig_yolo():
+    d = Diagram("Fig_yolo11s_kien_truc", 1180, 885)
+    d.panel(10, 10, 265, 840, "(a) Backbone")
+    d.panel(290, 10, 540, 840, "(b) Neck: FPN (trên xuống) + PAN (dưới lên)")
+    d.panel(845, 10, 325, 840, "(c) Head")
+    Y = lambda i: 150 + 64 * i  # noqa: E731
+    X, W, H = 150, 160, 44
+    d.image(105, 50, 90, 56, QUAL / "cv_input.jpg", border=INK)
+    d.text(14, 58, 88, 40, "Ảnh vào<br>3×960×960", 12, color=MUTED)
+    spec = [("0 · Conv 3×3, s2", "32×480×480", C_CONV, "P1/2"), ("1 · Conv 3×3, s2", "64×240×240", C_CONV, "P2/4"),
+            ("2 · C3k2", "128×240×240", C_C3K2, ""), ("3 · Conv 3×3, s2", "128×120×120", C_CONV, "P3/8"),
+            ("4 · C3k2", "256×120×120", C_C3K2, ""), ("5 · Conv 3×3, s2", "256×60×60", C_CONV, "P4/16"),
+            ("6 · C3k2 (C3k)", "256×60×60", C_C3K2, ""), ("7 · Conv 3×3, s2", "512×30×30", C_CONV, "P5/32"),
+            ("8 · C3k2 (C3k)", "512×30×30", C_C3K2, ""), ("9 · SPPF", "512×30×30", C_SPPF, ""),
+            ("10 · C2PSA", "512×30×30", C_PSA, "")]
+    bb = []
+    for i, (t, s, f, p) in enumerate(spec):
+        bb.append(_blk(d, X, Y(i), W, H, t, s, f))
+        if p:
+            d.text(232, Y(i) - 8, 50, 16, p, 11, italic=True, color=MUTED, align="left")
+    d.line(X, 106, X, Y(0) - H / 2)
+    for a, b in zip(bb, bb[1:]):
+        d.edge(a, b, exit=(0.5, 1), entry=(0.5, 0))
+    A, B, C, D, E = 350, 455, 560, 665, 765
+    nw, nh, sw, sh = 100, 44, 96, 40
+    c12 = _cat(d, A, Y(6), "12")
+    u11 = _blk(d, A, Y(8), sw, sh, "11 · Upsample", "×2", fill=C_UP, size=11)
+    b13 = _blk(d, B, Y(6), nw, nh, "13 · C3k2", "256×60×60", C_C3K2)
+    u14 = _blk(d, B, Y(5), sw, sh, "14 · Upsample", "×2", fill=C_UP, size=11)
+    c15 = _cat(d, B, Y(4), "15")
+    b16 = _blk(d, C, Y(4), nw, nh, "16 · C3k2", "128×120×120", C_C3K2)
+    v17 = _blk(d, C, Y(5), sw, sh, "17 · Conv 3×3", "s2", fill=C_CONV, size=11)
+    c18 = _cat(d, C, Y(6), "18")
+    b19 = _blk(d, D, Y(6), nw, nh, "19 · C3k2", "256×60×60", C_C3K2)
+    v20 = _blk(d, D, Y(8), sw, sh, "20 · Conv 3×3", "s2", fill=C_CONV, size=11)
+    c21 = _cat(d, D, Y(10), "21")
+    b22 = _blk(d, E, Y(10), nw, nh, "22 · C3k2 (C3k)", "512×30×30", C_C3K2)
+    R, L, T, Bm = (1, 0.5), (0, 0.5), (0.5, 0), (0.5, 1)
+    # nối tắt từ backbone sang neck
+    d.edge(bb[6], c12, exit=R, entry=L)
+    d.edge(bb[4], c15, exit=R, entry=L)
+    d.edge(bb[10], c21, exit=R, entry=L)
+    d.edge(bb[10], u11, exit=R, entry=Bm, points=[(A, Y(10))])
+    # nhánh trên xuống (FPN)
+    d.edge(u11, c12, exit=T, entry=Bm)
+    d.edge(c12, b13, exit=R, entry=L)
+    d.edge(b13, u14, exit=T, entry=Bm)
+    d.edge(u14, c15, exit=T, entry=Bm)
+    d.edge(c15, b16, exit=R, entry=L)
+    # nhánh dưới lên (PAN)
+    d.edge(b16, v17, exit=Bm, entry=T)
+    d.edge(v17, c18, exit=Bm, entry=T)
+    d.edge(b13, c18, exit=R, entry=L)
+    d.edge(c18, b19, exit=R, entry=L)
+    d.edge(b19, v20, exit=Bm, entry=T)
+    d.edge(v20, c21, exit=Bm, entry=T)
+    d.edge(c21, b22, exit=R, entry=L)
+    # head
+    HX = 935
+    dets = [_blk(d, HX, Y(r), 140, 54, f"23 · Detect {p}", sub, C_DET) for r, p, sub in
+            [(4, "P3", "stride 8 · 120×120"), (6, "P4", "stride 16 · 60×60"), (10, "P5", "stride 32 · 30×30")]]
+    d.edge(b16, dets[0], exit=R, entry=L)
+    d.edge(b19, dets[1], exit=R, entry=L)
+    d.edge(b22, dets[2], exit=R, entry=L)
+    out = _blk(d, 1100, Y(7), 120, 74, "Giải mã + NMS", "DFL → khung bao<br>sigmoid → 27 lớp", C_CONV)
+    for k, ey in zip(dets, (0.25, 0.5, 0.75)):
+        d.edge(k, out, exit=R, entry=(0, ey), points=[(1022, Y(4) if k == dets[0] else Y(6) if k == dets[1] else Y(10)),
+                                                    (1022, Y(7) - 37 + 74 * ey)])
+    d.image(1040, Y(2) + 10, 120, 68, QUAL / "bien_nho1_yolo.jpg", border=DL_C)
+    d.line(1100, Y(7) - 37, 1100, Y(2) + 78)
+    d.legend(10, 860, [("swatch", "Conv", C_CONV), ("swatch", "C3k2", C_C3K2), ("swatch", "SPPF", C_SPPF),
+                       ("swatch", "C2PSA", C_PSA), ("swatch", "Upsample / Concat (C)", C_UP), ("swatch", "Detect", C_DET),
+                       ("arrow", "luồng bản đồ đặc trưng", None)])
+    d.write()
+
+
 if __name__ == "__main__":
     fig_system()
     fig_cv()
     fig_data()
+    fig_yolo()
