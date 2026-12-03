@@ -14,7 +14,7 @@
 | ☑️ | Khớp nơi đăng và năm; không có DOI — ghi URL chính thức |
 | ⚠️ | Tiền ấn phẩm arXiv, chưa bình duyệt — chỉ dùng làm bối cảnh / mốc tham chiếu |
 
-## Danh mục (38)
+## Danh mục (37)
 
 | Khoá | Tài liệu | Nơi đăng | DOI / URL | TT |
 |---|---|---|---|---|
@@ -25,7 +25,6 @@
 | `lin2014coco` | Lin et al. — Microsoft COCO | ECCV 2014, LNCS 8693: 740–755 | 10.1007/978-3-319-10602-1_48 | ✅ |
 | `tung2024vietnam` | Pham X. T., Nguyen L. T., Pham V. B. N., Vu M. H. — TSR module in Vietnam | ETASR 14(1): 12740–12744, 2024 | 10.48084/etasr.6658 | ✅ |
 | `cu2024vietnamese` | Cu T. T. A., Vuong X. C., Nguyen C. T., Vu T. T., Nguyen T. A. — Vietnamese danger & warning signs | JESTEC 19(1): 133–145, 2024 | jestec.taylors.edu.my (PDF) | ☑️ |
-| `qcvn41_2019` | QCVN 41:2019/BGTVT (TT 54/2019/TT-BGTVT) | Bộ GTVT, 2019 | thuvienphapluat.vn | ☑️ |
 | `roboflow_dataset` | merge_Real-time Viet Nam Traffic Dtctn 2 (v1), CC BY 4.0 | Roboflow Universe | xác nhận qua README của bản export | ☑️ |
 | `zalo2020tsd` | Zalo AI Challenge 2020 — Traffic Sign Detection | Dataset Ninja | datasetninja.com/zalo-traffic-sign | ☑️ |
 | `escalera1997road` | de la Escalera et al. — Road traffic sign detection and classification | IEEE TIE 44(6): 848–859, 1997 | 10.1109/41.649946 | ✅ |
@@ -74,6 +73,33 @@
   - Kalman: ghi rõ trạng thái 8 chiều là biến thể của nhóm (SORT gốc 7 chiều).
 - Không truy cập tự động được (Cloudflare): thuvienphapluat.vn, universe.roboflow.com — trang mở bình thường bằng trình duyệt;
   thông tin bộ dữ liệu được xác nhận qua `README.dataset.txt` của bản export (tên, v1, URL, CC BY 4.0).
+
+## Liên kết truy cập mở (04/12/2026, lần 3)
+
+Từ máy của nhóm, ieeexplore.ieee.org trả HTTP 420 (bị chặn); asmedigitalcollection (Kalman), Wiley (Kuhn), ojs.aaai.org
+và proceedings.com cũng chặn hoặc bắt kiểm tra bot. Với các mục này, PDF chỉ in liên kết tới bản công khai đã kiểm tra
+(mở được, đúng tên bài và tác giả ở trang đầu); thông tin nơi đăng, năm, trang giữ nguyên theo bản chính thức ở bảng trên.
+
+| Khoá | Liên kết trong PDF |
+|---|---|
+| `redmon2016yolo`, `wang2020cspnet`, `lin2017fpn`, `liu2018panet`, `feng2021tood`, `zhu2016tt100k` | CVF Open Access (bản chính thức của hội nghị) |
+| `ren2015faster`, `bewley2016sort`, `akyon2022sahi`, `he2015spp`, `zheng2020ciou` | arXiv (bản tiền ấn phẩm của chính bài) |
+| `wang2024yolov10` | proceedings.neurips.cc |
+| `dalal2005hog` | lear.inrialpes.fr (trang tác giả) |
+| `houben2013gtsdb` | ini.rub.de (viện của tác giả) |
+| `maldonado2007svm` | gram.web.uah.es (nhóm tác giả) |
+| `tomasi1998bilateral` | users.cs.duke.edu/~tomasi (trang tác giả) |
+| `kalman1960filter` | cs.yale.edu (bản PDF lưu ở trường đại học) |
+| `kuhn1955hungarian` | math.utoronto.ca (bản scan lưu ở trường đại học) |
+| `hu1962moments` | cs.utexas.edu (bản scan dùng cho học phần) |
+| `stallkamp2012gtsrb` | ini.rub.de (viện của tác giả) |
+
+Bỏ `qcvn41_2019` (văn bản quy chuẩn, không phải nguồn khoa học) theo yêu cầu của nhóm; tên QCVN vẫn được nhắc trong
+bài như chuẩn đặt tên lớp nhưng không trích dẫn. Danh mục còn 37 mục.
+
+Còn lại: `escalera1997road` chưa tìm thấy bản công khai hợp lệ nên giữ DOI (IEEE); `roboflow_dataset` chỉ có trang gốc,
+cần bấm ô kiểm tra Cloudflare khi mở; `cu2024vietnamese` là liên kết tải PDF trực tiếp từ tạp chí;
+`zuiderveld1994clahe` (Elsevier) và các DOI Springer giữ nguyên vì mở được bằng trình duyệt.
 
 ## Phát hiện khi xác thực
 
