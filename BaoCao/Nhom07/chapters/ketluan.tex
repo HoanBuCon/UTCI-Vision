@@ -4,7 +4,7 @@
 \plainheading{1. Kết quả đạt được}
 \label{sec:accomplishments}
 
-Đề tài đã xây dựng hệ thống nhận diện biển báo giao thông Việt Nam chạy được từ đầu đến cuối, kết hợp học sâu với xử lý ảnh truyền thống. Đối chiếu với bốn mục tiêu ở phần Mở đầu:
+Đề tài đã xây dựng hệ thống nhận diện biển báo giao thông chạy được từ đầu đến cuối, kết hợp học sâu với xử lý ảnh truyền thống. Đối chiếu với bốn mục tiêu ở phần Mở đầu:
 \begin{itemize}
  \item (M1) Hệ thống hoàn chỉnh. Ảnh, video và webcam đi qua đánh giá chất lượng, tăng cường thích nghi, YOLO11s, theo vết và đọc số bằng VietOCR; kết quả kèm tên tiếng Việt và mã QCVN. Hệ thống có API FastAPI, giao diện web trình bày dữ liệu, pipeline, demo hai phương pháp và kết quả thực nghiệm, được đóng gói Docker chạy được khi không có mạng.
  \item (M2) Hai phương pháp. Trên 2\,017 biển kiểm thử, HOG + màu + SVM phân loại đúng 91,0\% so với 92,4\% của YOLO11s, và ngang YOLO trên biển nhỏ đã được định vị; SIFT-BoVW chỉ đạt 71,1\%. Tăng cường thích nghi tăng recall trên ảnh rất tối từ 0,686 lên 0,822 mà không làm hại ảnh tốt hay ảnh nhiễu. Bộ xác minh bằng đặc trưng thủ công không vượt được điểm tin cậy của YOLO và được báo cáo như một kết quả âm.
@@ -37,7 +37,7 @@
  \item Biển nhỏ. Huấn luyện YOLO trên ô cắt hoặc ở độ phân giải cao hơn, thêm đầu phát hiện độ phân giải cao như các cải tiến trên TT100K.
  \item Ảnh xấu. Chọn lại ngưỡng đánh giá chất lượng trên tập xác thực; dùng chỉ báo nhiễu tốt hơn phương sai Laplacian; kiểm chứng bằng ảnh đêm thật.
  \item Video. Đo độ ổn định nhãn với và không có theo vết trên video thật; đo webcam thời gian thực trên GPU.
- \item Mô hình. Huấn luyện lặp với nhiều hạt giống; thử các kích cỡ YOLO11 khác và xuất ONNX để chạy nhanh hơn trên CPU.
+ \item Mô hình. Huấn luyện lặp với nhiều seed; thử các kích cỡ YOLO11 khác và xuất ONNX để chạy nhanh hơn trên CPU.
 \end{enumerate}
 
 Do thời gian có hạn, báo cáo không tránh khỏi thiếu sót; chúng em rất mong nhận được góp ý của thầy cô và các bạn để báo cáo được hoàn thiện hơn.

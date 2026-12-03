@@ -6,7 +6,7 @@ Chương này trình bày thiết lập thực nghiệm, kết quả huấn luy�
 \section{Thiết lập thực nghiệm}
 \label{sec:setup}
 
-Bảng~\ref{tab:env} tóm tắt môi trường. YOLO11s được huấn luyện một lần (hạt giống 42) trên Google Colab; mọi đánh giá và đo tốc độ chạy trên máy cá nhân của nhóm. Dữ liệu, trọng số và cấu hình của từng lần chạy được ghi lại để tái lập (Phụ lục~\ref{app:code}).
+Bảng~\ref{tab:env} tóm tắt môi trường. YOLO11s được huấn luyện một lần (seed 42) trên Google Colab; mọi đánh giá và đo tốc độ chạy trên máy cá nhân của nhóm. Dữ liệu, trọng số và cấu hình của từng lần chạy được ghi lại để tái lập (Phụ lục~\ref{app:code}).
 
 \begin{table}[H]
 \centering
@@ -423,9 +423,7 @@ Kết quả cho thấy cần thận trọng với con số tổng. Precision c�
 \subsection{Hạn chế}
 \label{sec:limitations}
 \begin{itemize}
- \item Một lần huấn luyện, một trọng số. Chưa có nhiều hạt giống để ước lượng biến động do huấn luyện; tập xác thực đã dùng để chọn epoch YOLO và học bộ xác minh.
+ \item Một lần huấn luyện, một trọng số. Chưa chạy với nhiều seed để ước lượng biến động do huấn luyện; tập xác thực đã dùng để chọn epoch YOLO và học bộ xác minh.
  \item Dữ liệu cùng nguồn, đã đóng băng. Không có tập kiểm thử ngoài phân phối; nhãn có lỗi hệ thống đã biết (lớp ``Biển chỉ dẫn hướng đi''); không có nhãn chữ nên không đo được độ chính xác đọc số và chữ.
  \item Ảnh xấu là giả lập. Ảnh làm tối khác ảnh đêm thật (đèn xe, đèn đường, nhiễu cảm biến); ngưỡng tối $\mu_V<0{,}30$ còn bỏ sót ảnh tối và nên được chọn lại trên tập xác thực.
- \item Video và webcam. Độ ổn định nhãn khi có theo vết chưa đo được vì chưa có video đường phố thật; webcam thời gian thực cần GPU và chưa thử với camera thật.
- \item Phiên bản quy chuẩn. Danh mục lớp và ý nghĩa biển theo QCVN~41:2019/BGTVT; quy chuẩn này đã được thay bằng QCVN~41:2024/BGTVT từ ngày 01/01/2025, nên phần ý nghĩa và mã hiệu cần được rà soát lại.
 \end{itemize}

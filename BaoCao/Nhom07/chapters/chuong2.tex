@@ -87,7 +87,7 @@ Quy trình chuẩn bị gồm năm bước (Hình~\ref{fig:data_flow}a):
  \item Kiểm tra toàn bộ 5\,453 ảnh và 13\,478 nhãn gốc: không có ảnh hỏng định dạng hay khung bao vượt biên; 12 ảnh lỗi nội dung và 55 ảnh còn biển chưa được gán nhãn bị loại (ghi danh sách cùng lý do).
  \item Tìm ảnh gần trùng bằng băm cảm nhận pHash $8\times8$; hai ảnh có khoảng cách Hamming $\le6$ thuộc cùng một cụm. Kết quả có 3\,889 cụm cảnh.
  \item Gộp sáu lớp có dưới 60 cụm cảnh vào ``Biển báo khác'', còn 27 lớp.
- \item Chia lại theo cụm với tỉ lệ 70/15/15, phân tầng theo lớp và độ phân giải, hạt giống 42. Mọi ảnh của một cụm nằm trong cùng một tập, nên tập kiểm thử không chứa ảnh gần trùng với tập huấn luyện.
+ \item Chia lại theo cụm với tỉ lệ 70/15/15, phân tầng theo lớp và độ phân giải, seed 42. Mọi ảnh của một cụm nằm trong cùng một tập, nên tập kiểm thử không chứa ảnh gần trùng với tập huấn luyện.
  \item Đóng gói thành phiên bản dữ liệu v1 kèm mã băm và báo cáo chia tập.
 \end{enumerate}
 
