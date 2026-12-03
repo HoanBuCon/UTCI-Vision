@@ -329,7 +329,7 @@
     \coverrow{0.2cm}{}%
     \coverrow[t]{1.4cm}{\centering\fontsize{13}{17}\selectfont
        TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par
-       \textbf{KHOA CÔNG NGHỆ THÔNG TIN}\par\vspace{2pt}\rule{7cm}{0.5pt}\par}%
+       \textbf{KHOA CÔNG NGHỆ THÔNG TIN}\par\vspace{-9pt}\rule{7cm}{0.5pt}\par}%
     \coverrow{0.6cm}{}%
     \coverrow{4.0cm}{\centering\includegraphics[width=4cm,height=4cm,keepaspectratio]{\logoPath}\par}%
     \coverrow{0.8cm}{}%
