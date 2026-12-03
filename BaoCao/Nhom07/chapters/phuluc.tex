@@ -35,7 +35,7 @@ scripts/train\_hog\_svm.py, fit\_verifier.py & Huấn luyện SVM của pipeline
 notebooks/train/ & Ba notebook tinh chỉnh YOLO11 (máy cá nhân, Colab, Kaggle) \\ \hline
 web/ & Giao diện React + TypeScript \\ \hline
 experiments/registry.csv & Sổ đăng ký mọi lần chạy và đánh giá \\ \hline
-tests/ & Kiểm thử đơn vị và kiểm thử hợp đồng API (pytest) \\
+tests/ & Kiểm thử đơn vị và kiểm thử API (pytest) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -105,7 +105,7 @@ Biểu đồ, ảnh định tính & python scripts/export\_web\_data.py; python 
 \end{tabularx}
 \end{table}
 
-\paragraph{Chạy hệ thống.} \texttt{make up} (CPU) hoặc \texttt{make up-gpu} khởi động API và giao diện web trong Docker; mở \url{http://localhost:18080}. Trước khi tạo yêu cầu hợp nhất mã, \texttt{make ci} chạy kiểm tra định dạng, kiểm thử đơn vị và kiểm thử hợp đồng API.
+\paragraph{Chạy hệ thống.} \texttt{make up} (CPU) hoặc \texttt{make up-gpu} khởi động API và giao diện web trong Docker; mở \url{http://localhost:18080}. Trước khi tạo yêu cầu hợp nhất mã, \texttt{make ci} chạy kiểm tra định dạng, kiểm thử đơn vị và kiểm thử API.
 
 \section{Hồ sơ nguồn gốc dữ liệu}
 Bộ dữ liệu gốc \textit{merge\_Real-time Viet Nam Traffic Dtctn 2} (phiên bản 1, xuất ngày 21/10/2026) được công bố trên Roboflow Universe với giấy phép CC BY 4.0~\cite{roboflow_dataset}; theo kho mã của tác giả~\cite{secret350_repo}, dữ liệu được gộp từ bộ Vietnam Traffic Signs trên Kaggle (CC BY-SA 4.0)~\cite{kaggle_vnts} và ảnh Zalo AI Challenge 2020 do tác giả tự gán nhãn~\cite{zalo2020tsd}. Báo cáo ghi nguồn của cả bộ dữ liệu và các nguồn gốc theo yêu cầu của giấy phép. Bảng~\ref{tab:data_provenance} tóm tắt các thay đổi của nhóm so với bản gốc.
