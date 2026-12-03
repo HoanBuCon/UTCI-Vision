@@ -1,14 +1,28 @@
 # TỔNG HỢP DỰ ÁN UTCI-VISION — Học, trình bày và bảo vệ
 
 **Đề tài:** Hệ thống nhận diện biển báo giao thông (UTCI-Vision) · **Học phần:** Thị giác máy tính, ICTU · **Nhóm 7**
-**Giảng viên hướng dẫn:** TS. Nguyễn Thị Thanh Nhàn · **Ngày tổng hợp:** 20/11/2026
-**Dùng cho:** (1) các bài kiểm tra thường xuyên còn lại, (2) buổi bảo vệ cuối kỳ (Sprint 6, dự kiến tuần 27/11–04/12/2026).
+**Giảng viên hướng dẫn:** TS. Nguyễn Thị Thanh Nhàn · **Ngày tổng hợp:** 20/11/2026 · **Cập nhật:** 04/12/2026
+**Dùng cho:** (1) các bài kiểm tra thường xuyên còn lại, (2) buổi bảo vệ cuối kỳ (Sprint 6, đợt 27/11–04/12/2026).
+
+> **Cập nhật 04/12/2026:** repo chuyển sang GitLab (`gitlab.com/hoanbucon/utci-vision`, dùng Merge Request); đồng bộ với `README.md` mới (26/11: phân công theo tệp,
+> ma trận phụ trách mã nguồn); đối chiếu với báo cáo ở nhánh `docs/S6-kien-truc-yolo` (04/12: thêm mục kiến trúc YOLO11s, tài liệu tham khảo 75 → 38, sau đó thành 39).
+> Thêm §12 #18 (lệch phân vai giữa README và `phancong.tex`), #19 (nguồn ảnh Zalo ghi không thống nhất).
+>
+> **Cập nhật lần 2, 04/12/2026 (sau khi pull GitLab, `develop` = `cca616d`):** bốn nhánh S6 đã merge vào `develop`
+> (`S6-kien-truc-yolo`, `S6-link-truy-cap`, `S6-nguon-du-lieu`, `S6-phan-cong`), nên từ đây **"bản S6" chính là bản `develop`**.
+> Thay đổi: `phancong.tex` viết lại theo README, bỏ video demo (§3.1, §15.3; §12 #18 gần như xong); nguồn dữ liệu ghi rõ Kaggle + Zalo
+> theo kho mã của tác giả (§5.1; §12 #19 đã xử lý); bỏ trích QCVN 41:2019, thêm hai nguồn dữ liệu → **39 tài liệu tham khảo** (§19).
+> Mã nguồn vẫn không đổi; §12 #17 vẫn chưa sửa.
+>
+> **Cập nhật lần 3, 04/12/2026 (`develop` = `c48783c`):** Mục Hạn chế (3.11.3) **bỏ hai mục**: video/webcam và phiên bản quy chuẩn QCVN 2024;
+> báo cáo đổi "hạt giống" thành "seed", gọi đề tài đúng tên trên bìa (bỏ chữ "Việt Nam"); PDF biên dịch sẵn được commit ở `BaoCao/Nhom07/BaoCao_Nhom07.pdf` (98 trang).
+> Hai hạn chế bị bỏ vẫn đúng sự thật: không nêu chủ động, chỉ trả lời khi bị hỏi (§11.1, câu 49).
 
 > **Tiêu chí của tài liệu này:** đọc xong, **cả 5 thành viên biết và hiểu như nhau**, nói cùng một con số, cùng một cách giải thích,
 > cùng một giới hạn. Ai cũng phải trả lời được mọi câu hỏi, không chỉ phần mình làm.
 
 Đây là tài liệu học nội bộ, **không phải** một chương báo cáo và **không thay** `BaoCao/Nhom07/guide.md`.
-**Lưu ý:** file này **được giữ trong git có chủ đích** (từ commit `2aae7e6`, PR #22) để cả nhóm cùng cập nhật một bản; ai có quyền xem repo đều đọc được.
+**Lưu ý:** file này **được giữ trong git có chủ đích** (từ commit `2aae7e6`, PR #22 trên GitHub cũ) để cả nhóm cùng cập nhật một bản; ai có quyền xem repo đều đọc được.
 `.gitignore` chỉ còn chặn tên cũ `/TONG_HOP_DU_AN.md`.
 `guide.md` vẫn là tài liệu đi sâu cho bài kiểm tra 2 (từng công thức, từng tiêu chí); file này là bản **tổng hợp toàn dự án + bảo vệ cuối kỳ**.
 Mọi con số dưới đây lấy từ báo cáo LaTeX `BaoCao/Nhom07` và các hồ sơ `docs/danh_gia/*`; không có số nào được chạy mới.
@@ -121,10 +135,10 @@ Các công thức cần biết (Gamma, CLAHE, HOG 324 chiều, IoU, mAP, CI, tí
 | Lõi học sâu | YOLO11s fine-tune từ COCO (phát hiện + phân loại), VietOCR pretrained (đọc chữ/số) |
 | CV truyền thống | Đánh giá chất lượng + tăng cường thích nghi (Gamma, CLAHE, lọc song phương); theo vết Kalman + Hungarian; cắt vùng chữ; pipeline đối chứng HSV → hình thái học → contour/hình dạng → HOG + histogram HSV → SVM |
 | Học máy (ML) | SVM (đối chứng), LightGBM (bộ xác minh, **tắt mặc định**) |
-| Dữ liệu | Roboflow *merge_Real-time Viet Nam Traffic Dtctn 2*, CC BY 4.0 (gộp từ nguồn có Zalo AI 2020) |
+| Dữ liệu | Roboflow *merge_Real-time Viet Nam Traffic Dtctn 2*, CC BY 4.0; tác giả bộ dữ liệu gộp từ bộ Vietnam Traffic Signs trên Kaggle và ảnh Zalo AI 2020 tự gán nhãn; bản nhóm tải về có 5.453 ảnh, 32 lớp (2.213 ảnh 1622×626 cùng định dạng ảnh Zalo nên được xem là phần từ Zalo) |
 | Phần mềm | FastAPI (REST + WebSocket) · React 19 + Vite + TypeScript · Docker Compose (CPU/GPU) · Nginx |
-| Repo | https://github.com/HoanBuCon/UTCI-Vision · Trello: board "faketime-traffic-signs-cant-detect" |
-| Báo cáo | `BaoCao/Nhom07/main.tex` → PDF khoảng 97 trang (lớp `ictureport.cls`, XeLaTeX + Biber) |
+| Repo | https://gitlab.com/hoanbucon/utci-vision (chính từ 26/11; bản cũ https://github.com/HoanBuCon/UTCI-Vision) · Trello: board "faketime-traffic-signs-cant-detect" |
+| Báo cáo | `BaoCao/Nhom07/main.tex` → PDF 98 trang, bản biên dịch sẵn `BaoCao/Nhom07/BaoCao_Nhom07.pdf` (lớp `ictureport.cls`, XeLaTeX + Biber) |
 
 ### 2.2. Câu giới thiệu 30 giây (ai cũng phải thuộc ý, không cần thuộc chữ)
 
@@ -165,13 +179,29 @@ Thêm vào sau bản 30 giây:
 
 ### 3.1. Thành viên
 
-| Mã | Thành viên | Vai trò chính (theo báo cáo, `frontmatter/phancong.tex`) |
+| Mã | Thành viên | Nhiệm vụ (theo báo cáo, `frontmatter/phancong.tex`, viết lại 04/12 theo README) |
 |---|---|---|
-| TV1 | **Trần Trọng Hoàn** (nhóm trưởng) | Tech lead, ML, đánh giá: kiến trúc, review; bộ xác minh LightGBM, hậu xử lý OCR; thiết kế và chạy thí nghiệm T0–T4, E1–E8; phân tích lỗi, phản biện |
-| TV2 | **Nông Hữu Thịnh** | CV, frontend: tăng cường ảnh, đặc trưng vùng, tracking, cắt vùng OCR; React; kiểm tra độ ổn định video |
-| TV3 | **Nguyễn Quang Minh** | Dev chính, DL, backend, DevOps: fine-tune YOLO11; notebook; pipeline, VietOCR, FastAPI, WebSocket; Docker, CI, tối ưu |
-| TV4 | **Vũ Ngọc Quý** | Chủ trì báo cáo, slide, video, nội dung biển báo; cùng các thành viên đánh giá, kiểm thử, gán nhãn OCR |
-| TV5 | **Trần Văn Dưỡng** | Dữ liệu và kiểm thử: audit, lọc, chia, đóng gói dữ liệu; video thử; benchmark; kiểm thử chấp nhận và hồi quy |
+| TV1 | **Trần Trọng Hoàn** (nhóm trưởng) | Thiết kế kiến trúc và API; kho mã nguồn, CI, review mã · ghép pipeline; bộ xác minh LightGBM; hệ thống CV đối chứng · thiết kế, chạy thí nghiệm, ablation, phân tích lỗi · báo cáo, slide |
+| TV2 | **Nông Hữu Thịnh** | Tăng cường ảnh thích nghi; cắt vùng số; vẽ kết quả · giao diện web |
+| TV3 | **Nguyễn Quang Minh** | Fine-tune YOLO11s, notebook huấn luyện, chốt trọng số · theo vết; tích hợp VietOCR, đọc chữ và biển phụ · API, WebSocket, xử lý video; Docker, tối ưu hiệu năng |
+| TV4 | **Vũ Ngọc Quý** | Hậu xử lý OCR; nội dung ý nghĩa 27 lớp biển báo · báo cáo, slide |
+| TV5 | **Trần Văn Dưỡng** | Kiểm tra, phân tích, lọc, chia lại, đóng gói dữ liệu · giao diện web · ảnh suy giảm, đo hiệu năng; kiểm thử và hồi quy |
+
+Cả 5 người cùng làm nhiệm vụ 1: tìm hiểu đề tài, khảo sát nghiên cứu liên quan, chốt phương án. Bảng phân công **không còn** video demo
+(nhóm không quay video), gán nhãn OCR, "Quý cùng làm" các mảng khác. Bảng cũ (20/11, theo kế hoạch sprint) đã bị thay; đừng nói theo bảng cũ.
+
+**Theo `README.md` §4–5 (26/11, mỗi tệp một người chính)** — nay khớp bảng trên, chỉ còn ba chỗ khác nhỏ (§12 #18):
+
+| Mã | Mảng phụ trách chính (README §4.1) | Tệp chính (README §5) |
+|---|---|---|
+| TV1 Hoàn | Kiến trúc, pipeline tích hợp, tác vụ bất đồng bộ, bộ xác minh, **hệ thống đối chứng CV**, toàn bộ thí nghiệm, review mã | `pipeline.py`, `config.py`, `verifier.py`, `traditional.py`, `evaluation/`, `scripts/evaluate.py`…, `docs/`, `planning/`, `utcitour.md` |
+| TV2 Thịnh | Tăng cường ảnh, cắt vùng số, vẽ kết quả, giao diện web, **video demo** | `enhance.py`, `visualize.py`, hàm `value_region` (`ocr.py`), `web/src/pages/*` (trừ Library, Data), `export_web_data.py` |
+| TV3 Minh | YOLO11, notebook, API / WebSocket / job video, **theo vết, OCR**, Docker, CI | `detector.py`, `training.py`, `tracking.py`, `ocr.py` (`TextReader`, `text_lines`, `find_sub_sign`, `read_sign`), `api/`, `web/src/api/`, `Makefile`, `docker/` |
+| TV4 Quý | Báo cáo LaTeX, slide, nội dung 27 lớp QCVN, **hậu xử lý OCR** (regex, từ điển) | `BaoCao/Nhom07/`, ý nghĩa lớp trong `classes.yaml`, `ocr_lexicon.txt`, `parse_value`, `correct_text`, `parse_meaning`, `vote` |
+| TV5 Dưỡng | Dữ liệu (kiểm tra, EDA, chia, đóng gói), trang Dữ liệu / Thư viện, benchmark, kiểm thử | `data/`, `scripts/data.py`, `eda.py`, `configs/data.yaml`, ảnh suy giảm (`darken`, `gaussian_noise`, `motion_blur`), `LibraryPage`, `DataPage` |
+
+README ghi rõ việc **bị bỏ (Dropped)**: gán nhãn giá trị số/chữ và thu 2 video đường phố, vì dữ liệu giữ cố định (khớp §12 #9).
+README còn ghi **CI** cho Minh, **video demo** cho Thịnh và Quý là người chính của **báo cáo LaTeX**; `phancong.tex` ghi CI cho Hoàn (cùng kho mã), bỏ hẳn video demo và ghi báo cáo, slide cho cả Hoàn và Quý.
 
 Khi giảng viên hỏi "em làm phần nào?", trả lời đúng bảng trên **và** nói được phần đó nối với phần khác ở đâu.
 Không nhận công việc của người khác; không nói "phần đó bạn X làm nên em không biết".
@@ -183,9 +213,11 @@ Không nhận công việc của người khác; không nói "phần đó bạn 
 | S1 | 23/10–30/10 | Repo, CI, Makefile, cổng custom; audit dữ liệu; 3 notebook; fine-tune baseline YOLO11s 960; chốt schema API; quyết định gộp lớp hiếm (ADR-009) |
 | S2 | 30/10–06/11 | Dữ liệu v1 (lọc, pHash, chia cụm, đóng gói); fine-tune YOLO11s trên v1; tăng cường CV, tracking |
 | S3 | 06/11–13/11 | Nghiên cứu 24 tài liệu, báo cáo đề xuất; T0/T1, E8, T4; pipeline đầy đủ, API ảnh/video/WebSocket; E1/E2/E4/T3; Docker offline; web UI mới |
-| S4 | 13/11–20/11 | Báo cáo LaTeX cuối (viết lại Ch2, viết mới Ch3, Kết luận, Phụ lục; 68 tài liệu tham khảo; hình draw.io, biểu đồ sinh bằng script); guide bài kiểm tra 2 |
-| S5 | 20/11–27/11 | (Kế hoạch) tối ưu, chốt trọng số, kiểm thử chấp nhận, hoàn thiện báo cáo |
-| S6 | 27/11–04/12 | (Kế hoạch) sửa lỗi, tag v1.0, slide 15–20 trang, video demo 3–5 phút, diễn tập ≥ 2 lần, bảo vệ |
+| S4 | 13/11–20/11 | Báo cáo LaTeX cuối (viết lại Ch2, viết mới Ch3, Kết luận, Phụ lục; 75 tài liệu tham khảo trong bản in 20/11; hình draw.io, biểu đồ sinh bằng script); guide bài kiểm tra 2 |
+| S5 | 20/11–27/11 | Theo kế hoạch: tối ưu, chốt trọng số, kiểm thử chấp nhận, hoàn thiện báo cáo. Trên repo: README toàn dự án (phân công, bản đồ mã nguồn); chuyển repo sang GitLab (26/11) |
+| S6 | 27/11–04/12 | Theo kế hoạch: sửa lỗi, tag v1.0, slide 15–20 trang, video demo 3–5 phút, diễn tập ≥ 2 lần, bảo vệ. Trên repo (04/12, đã merge vào `develop`): thêm mục kiến trúc YOLO11s vào Chương 2; cắt tài liệu tham khảo 75 → 38 rồi bỏ QCVN, thêm Kaggle + kho mã tác giả dữ liệu → 39; sửa nguồn gốc dữ liệu; viết lại bảng phân công, bỏ video demo; bỏ hai hạn chế (video/webcam, QCVN 2024); commit PDF 98 trang. Đến 04/12 repo **chưa có tag v1.0**, **không có video demo** |
+
+README ghi 6 sprint × 7 ngày từ 23/10 đến **03/12**; bảng trên lấy mốc chuyển sprint vào thứ Sáu nên S6 kết thúc 04/12.
 
 ### 3.3. Các quyết định đã chốt (ai cũng phải biết lý do)
 
@@ -242,11 +274,11 @@ Giá trị "chưa có" ký hiệu ⊥, khác với số 0. Với ảnh tĩnh, m�
 ### 4.4. Phạm vi (nói sai phần này là mất điểm nhanh nhất)
 
 - 27 lớp mô hình. "Biển báo khác" là **lớp gộp có dữ liệu huấn luyện cụ thể**, không phải bộ nhận diện mọi biển lạ.
-- Đọc số: **tốc độ (km/h)** và **chiều cao (m)**. Giới hạn **trọng lượng (T) không thuộc phạm vi** vì lớp này đã bị gộp (README ghi "km/h, m, T" là chưa cập nhật — xem §12).
+- Đọc số: **tốc độ (km/h)** và **chiều cao (m)**. Giới hạn **trọng lượng (T) không thuộc phạm vi** vì lớp này đã bị gộp (README mới đã ghi đúng "km/h, m" — xem §12 #4).
 - Biển phụ chưa phải lớp phát hiện riêng; được tìm bằng xử lý ảnh ngay dưới biển chính.
 - Không có nhãn chữ → OCR chỉ đánh giá định tính. Không có video đường phố thật → chưa đo độ ổn định theo vết.
 - Không xử lý đèn tín hiệu, vạch kẻ đường, điều khiển xe.
-- Danh mục theo **QCVN 41:2019/BGTVT**; quy chuẩn này đã được thay bằng **QCVN 41:2024/BGTVT từ 01/01/2025** → đã ghi trong Hạn chế.
+- Danh mục theo **QCVN 41:2019/BGTVT**; quy chuẩn này đã được thay bằng **QCVN 41:2024/BGTVT từ 01/01/2025** → báo cáo bản in 20/11 ghi điều này trong Hạn chế; bản 04/12 đã bỏ, chỉ nói khi bị hỏi.
 
 ### 4.5. 27 lớp (theo `configs/classes.yaml`)
 
@@ -268,7 +300,12 @@ Năm nhóm biển (siêu lớp): **Biển cấm** (đỏ, tròn), **Biển nguy 
 ### 5.1. Nguồn — nói đúng đóng góp của nhóm
 
 - Bộ dữ liệu có sẵn trên Roboflow Universe: *merge_Real-time Viet Nam Traffic Dtctn 2* (phiên bản 1, xuất 21/10/2026), **CC BY 4.0**.
-- Gộp từ nhiều nguồn, trong đó có ảnh Zalo AI Challenge 2020 (ảnh 1622×626).
+- **Nguồn gốc** (báo cáo Mục 2.2.1, Phụ lục, `docs/data/DATA_CARD.md`, sửa 04/12). Theo README kho mã của tác giả bộ dữ liệu (GitHub `Secret350/Real-time-Traffic-Signs-Detection`), bộ này gộp hai nguồn:
+  - bộ **Vietnam Traffic Signs trên Kaggle**: khoảng 3.000 ảnh, 52 lớp, **CC BY-SA 4.0**;
+  - ảnh đường phố **Zalo AI Challenge 2020**: khoảng 5.000 ảnh, **do tác giả tự gán nhãn**.
+  - Tác giả ánh xạ lại mã lớp, gộp lớp cùng nghĩa, loại lớp dưới 40 mẫu → **32 lớp**. Kho mã ghi khoảng 16.000 ảnh **sau tăng cường**; bản xuất Roboflow nhóm tải về có **5.453 ảnh**, 32 lớp.
+  - 2.213 ảnh 1622×626 cùng định dạng ảnh Zalo nên được xem là phần từ Zalo (chiếm 41 % số ảnh).
+- Nói: "*Theo kho mã của tác giả, dữ liệu gộp từ Kaggle và Zalo AI 2020; nhóm dùng bản xuất 5.453 ảnh trên Roboflow và tiền xử lý lại.*" Nếu bị hỏi con số 16.000: đó là số ảnh sau tăng cường của tác giả, không phải bản nhóm dùng.
 - **Nhóm không tự quay ảnh, không tự gán toàn bộ nhãn.** Đóng góp của nhóm: kiểm tra, lọc, gom cụm gần trùng, ánh xạ lớp, chia lại, đóng gói, phân tích EDA.
 
 ### 5.2. Nhãn YOLO
@@ -312,7 +349,7 @@ mô hình được "chấm" trên cảnh đã quen → con số đẹp nhưng kh
 | Đặc điểm | Số liệu | Hệ quả thiết kế |
 |---|---|---|
 | Biển rất nhỏ | Cạnh trung vị 30 px; 18,3 % < 16 px; 53,7 % < 32 px; vài lớp có 38–48 % < 16 px | Phân tích theo kích thước; T3 (1280 px, cắt ô) |
-| Bốn độ phân giải | 960×540 (2.346), 1622×626 (2.213, Zalo), 1920×1080 (798), 540×960 (29) | Phân tầng khi chia; ảnh Zalo nhiều biển xa |
+| Bốn độ phân giải | 960×540 (2.346), 1622×626 (2.213, định dạng Zalo), 1920×1080 (798), 540×960 (29) | Phân tầng khi chia; ảnh 1622×626 nhiều biển xa |
 | Mất cân bằng | Nhiều nhất Giới hạn tốc độ 1.705 biển; ít nhất Chỗ quay xe 76 biển → chênh 22 lần (trước gộp 55 lần); biển cấm 57 % | Xem chỉ số theo lớp, macro-F1, không chỉ trung bình |
 | Nhiều biển / ảnh | TB 2,5 biển; 73 ảnh có ≥ 10 biển | Cần detector, không thể phân loại cả ảnh |
 | Không có nhãn chữ, video thật | — | OCR định tính; chưa đo tracking |
@@ -358,6 +395,7 @@ HỆ THỐNG ĐỐI CHỨNG (chỉ CV truyền thống + ML, không dùng mạng
 | Tác vụ nền theo vết | 2 worker; làm mới sau 10 khung |
 | Bộ xác minh | **Tắt** |
 | OCR | Bật |
+| PAN | Path Aggregation Network — nhánh dưới lên của neck |
 
 ### 6.3. Khâu 1–2: Đánh giá chất lượng và tăng cường thích nghi [CV]
 
@@ -383,13 +421,26 @@ HỆ THỐNG ĐỐI CHỨNG (chỉ CV truyền thống + ML, không dùng mạng
 - **Vì sao YOLO11s:** một mô hình làm cả định vị lẫn phân loại; một giai đoạn, nhanh, hợp ảnh/video; biến thể "s" nhỏ, vừa GPU tầm trung; có trọng số pretrained COCO.
   **Không** nói "tốt nhất": nhóm chưa so có kiểm soát n/s/m hay các họ detector khác.
 - **Fine-tune:** khởi tạo từ COCO rồi cập nhật **toàn bộ mạng** trên dữ liệu 27 lớp. Không train từ đầu.
+- **Kiến trúc** (báo cáo nhánh S6: Mục 2.4.1, Hình 2.7, Bảng 2.2). Ảnh vào 960×960; mô hình có **9.438.241 tham số**, 27 lớp; ba phần backbone, neck, head.
+  - **Backbone:** khối Conv (3×3, bước 2, chuẩn hóa theo lô, SiLU) xen kẽ **C3k2**. Năm lần giảm mẫu tạo ba mức đặc trưng: **P3** (bước 8, 120×120), **P4** (bước 16, 60×60), **P5** (bước 32, 30×30).
+    - **C3k2** theo ý tưởng CSPNet: chia đôi kênh, một nửa đi qua các Bottleneck rồi ghép với nửa kia → giảm tính toán và gradient trùng lặp. Ở tầng 6, 8, 22 khối bên trong là C3k.
+    - **SPPF:** ba lần gộp cực đại 5×5 nối tiếp, ghép bốn nhánh → tổng hợp ngữ cảnh nhiều phạm vi.
+    - **C2PSA:** khối chú ý một phần (PSA) của YOLOv10, đặt ở P5; ở mô hình của nhóm có 4 đầu chú ý trên 256 kênh. Câu "thêm quan hệ toàn cục với chi phí thấp" là nhận định **của nhóm tác giả YOLOv10**; báo cáo ghi rõ như vậy.
+  - **Neck:** nhánh trên xuống theo FPN (tầng 11–16) và nhánh dưới lên theo PANet (tầng 17–22); ghép theo kênh (Concat) rồi trộn bằng C3k2. Nhờ đó P3 nhận thêm ngữ nghĩa từ P5. "Rút ngắn đường đi thông tin định vị" là nhận định của tác giả PANet; báo cáo viết P3 "**nhiều khả năng**" đóng vai trò lớn nhất với biển nhỏ (lập luận, nhóm chưa đo riêng từng mức).
+  - **Head:** mỗi mức P3/P4/P5 có hai nhánh tách riêng.
+    - Nhánh hộp dự đoán khoảng cách từ điểm lưới tới bốn cạnh khung, **không dùng hộp neo**; mỗi khoảng cách là phân bố 16 mức, giải mã bằng kỳ vọng (theo GFL).
+    - Nhánh lớp cho 27 điểm qua sigmoid.
+    - Ở 960 px có 120² + 60² + 30² = **18.900 vị trí dự đoán**; khung trùng lọc bằng NMS.
+  - **Gán mẫu dương TAL** (TOOD): độ đo căn chỉnh t = s^α · u^β (s điểm lớp, u IoU), α = 0,5, β = 6; lấy k = 10 vị trí có t lớn nhất.
+  - **Hàm mất mát:** L = 7,5·L_CIoU + 0,5·L_BCE + 1,5·L_DFL; trọng số mặc định thư viện, nhóm không đổi (khớp `configs/yolo.yaml`: không ghi đè `box`, `cls`, `dfl`).
+  - Suy luận 1280 px giữ nguyên số kênh, chỉ đổi chiều cao/rộng bản đồ đặc trưng.
 
 | Cấu hình huấn luyện | Giá trị |
 |---|---|
 | Kích thước ảnh | 960 px (cạnh dài), giữ tỉ lệ, đệm |
 | Epoch / batch | 80 / 8 |
 | Tối ưu | AdamW, lr 0,001, cosine, 3 epoch warm-up |
-| Tăng cường dữ liệu | Báo cáo ghi "mặc định thư viện"; **thực tế** `configs/yolo.yaml` tại commit huấn luyện `4182dbb`: mosaic 1,0, **mixup 0,1, copy-paste 0,1** (thư viện mặc định là 0), HSV (h 0,015 / s 0,7 / v 0,4), scale 0,5; **tắt lật ngang** (biển trái/phải đổi nghĩa); **tắt mosaic 15 epoch cuối** — xem §12 #17 |
+| Tăng cường dữ liệu | Báo cáo (Bảng 2.2 bản in 20/11 = **Bảng 2.3** bản S6 hiện tại, `tab:ch2_detector_config`) ghi "mặc định thư viện"; **thực tế** `configs/yolo.yaml` tại commit huấn luyện `4182dbb`: mosaic 1,0, **mixup 0,1, copy-paste 0,1** (thư viện mặc định là 0), HSV (h 0,015 / s 0,7 / v 0,4), scale 0,5; **tắt lật ngang** (biển trái/phải đổi nghĩa); **tắt mosaic 15 epoch cuối** — xem §12 #17 |
 | Dừng sớm | `patience 25` (không kích hoạt: chạy đủ 80 epoch) |
 | Chọn trọng số | Epoch có mAP@50:95 cao nhất trên **val** |
 | Môi trường | Colab Tesla T4, Ultralytics 8.4.183, 2 giờ 52 phút; một lần chạy, seed 42 |
@@ -702,7 +753,7 @@ Muốn đo định lượng cần tập nhãn chữ riêng (CER, tỉ lệ khớ
 | `scripts/` | `data.py`, `eda.py`, `analyze_run.py` (S1), `verifier_feasibility.py` (T0/T1), `compare_traditional_dl.py` (E8), `enhance_robustness.py` (T4), `evaluate.py` (E1/E2/E4/T3/flicker/benchmark), `train_hog_svm.py`, `fit_verifier.py`, `infer.py`, `import_run.py`, `export_web_data.py` |
 | `notebooks/train/` | 3 notebook fine-tune (local/Colab/Kaggle) sinh từ `_template.py` |
 | `web/` | React 19 + Vite + TypeScript + Recharts |
-| `tests/` | pytest: đơn vị + hợp đồng API Python ↔ TypeScript |
+| `tests/` | pytest: đơn vị + kiểm thử API (khớp kiểu Python ↔ TypeScript; báo cáo 04/12 đổi chữ "hợp đồng API" thành "kiểm thử API") |
 | `experiments/registry.csv` | Sổ đăng ký mọi lần chạy |
 
 ### 9.2. API (`/api/v1`)
@@ -741,6 +792,7 @@ make install && make check-env
 
 # Phát triển (PowerShell hoặc Git Bash)
 make dev                       # API :18100 + web Vite :15173
+make dev-api / make dev-web    # chạy riêng từng phần; make dev-status kiểm tra cổng
 # Demo bằng Docker
 make up                        # CPU  → http://localhost:18080
 make up-gpu                    # GPU  (NVIDIA driver + Docker Desktop WSL2)
@@ -750,6 +802,8 @@ make ci                        # lint + test + build web + kiểm compose
 File **không có trong git** cần chép trước khi demo: `models/current/yolo11.pt` (19 MB, run `20261029-1030_yolo11s_960`), `models/vietocr/vgg_transformer.pth` (152 MB),
 `models/current/hog_svm.joblib` (33 MB, `train_hog_svm.py` ≈ 5 phút CPU), `models/current/verifier.joblib` (7 MB, `fit_verifier.py`), `dataset/processed/v1/` (ảnh mẫu đọc từ `test/images`).
 Hướng dẫn chi tiết Windows: `docs/HUONG_DAN_CHAY_WINDOWS.md`.
+Dữ liệu, trọng số, video **không commit** (ràng buộc C-06), nên `models/` và `dataset/` phải chép tay.
+CI: `make ci` chạy cục bộ; tệp CI trên repo vẫn là GitHub Actions (`.github/workflows/ci.yml`), GitLab **chưa có** `.gitlab-ci.yml`.
 
 ### 9.5. Giấy phép (có thể bị hỏi)
 
@@ -757,7 +811,7 @@ Mã dự án Apache-2.0; **Ultralytics YOLO11 là AGPL-3.0** (đồ án học th
 
 ### 9.6. Đi theo mã nguồn — khi giảng viên bảo "mở code chỗ X"
 
-Mở file đúng chỗ, nói theo thứ tự dưới đây. Số dòng tính theo commit `2aae7e6`, nếu mã đổi thì tìm theo **tên hàm**.
+Mở file đúng chỗ, nói theo thứ tự dưới đây. Đối chiếu theo commit `2aae7e6` (mã nguồn không đổi tới 04/12); nếu mã đổi thì tìm theo **tên hàm**.
 
 **(a) API khởi động — `src/utci_vision/api/main.py`**
 - `lifespan()` chạy **một lần** khi bật server: đọc `configs/pipeline.yaml`, `api.yaml` → `load_components()` nạp 4 mô hình vào `app.state.components` → tạo `JobManager` cho video.
@@ -834,13 +888,13 @@ Mọi ngưỡng nói trong bảo vệ đều nằm trong `configs/*.yaml` kèm c
 | Phần | Tệp | Nội dung |
 |---|---|---|
 | Bìa | `metadata.tex`, `ictureport.cls` | Tên đề tài, 5 thành viên (Hoàn có dấu # nhóm trưởng), GVHD, 11/2026 |
-| Phần đầu (số La Mã) | `frontmatter/` | Lời cảm ơn, mục lục, phân công (theo sprint + theo thành viên), danh mục bảng/hình, viết tắt (28 mục) |
+| Phần đầu (số La Mã) | `frontmatter/` | Lời cảm ơn, mục lục, phân công (theo sprint + theo thành viên), danh mục bảng/hình, viết tắt (28 mục; bản S6: **37 mục**, thêm BCE, CIoU, CSP, DFL, FPN, PAN, PSA, SPP/SPPF, TAL) |
 | Mở đầu | `chapters/modau.tex` | Bối cảnh, M1–M4, phạm vi, bố cục |
 | Chương 1 — Cơ sở lý thuyết | `chuong1_nentang.tex`, `chuong1_lienquan.tex` | AI/ML/DL, CNN, phát hiện đối tượng, xử lý ảnh (màu, lọc, phân vùng, tần số), đặc trưng (HOG, PCA, pHash); nghiên cứu liên quan + 3 khoảng trống |
-| Chương 2 — Phương pháp và mô hình | `chuong2.tex` | Bài toán; dữ liệu + EDA; kiến trúc; DL (YOLO, OCR); CV (tăng cường, đối chứng, SIFT, xác minh, theo vết); giao thức + danh sách thí nghiệm |
+| Chương 2 — Phương pháp và mô hình | `chuong2.tex` | Bài toán; dữ liệu + EDA; kiến trúc; **bản S6 thêm Mục 2.4 "Các phương pháp và mô hình sử dụng"** (Bảng 2.2, kiến trúc YOLO11s Hình 2.7, TAL, hàm mất mát CIoU + BCE + DFL; các mục sau dịch +1: DL 2.5, CV 2.6, huấn luyện–đánh giá 2.7); DL (YOLO, OCR); CV (tăng cường, đối chứng, SIFT, xác minh, theo vết); giao thức + danh sách thí nghiệm |
 | Chương 3 — Kết quả thực hiện | `chuong3.tex` | Thiết lập; S1; T3; T4/E4; E8; T0/T1; E1/E2; OCR; tốc độ; demo web; thảo luận + hạn chế |
 | Kết luận | `ketluan.tex` | Kết quả theo M1–M4, 4 bài học, tác động, 5 hướng phát triển |
-| Tài liệu tham khảo | `references.bib` | 68 mục, đã đối chiếu DOI/nơi đăng (`docs/research/tai_lieu_bao_cao.md`) |
+| Tài liệu tham khảo | `references.bib` | 75 mục được trích trong bản in 20/11 (`references.bib` khi đó có 76 khóa); **bản S6 (nay là `develop`): 39 mục**, mục nào cũng có DOI/URL bấm được, đều được trích; 20 mục bị chặn truy cập (IEEE Xplore, Wiley, AAAI…) nay trỏ tới bản mở (CVF, arXiv, trang tác giả); xem `docs/research/tai_lieu_bao_cao.md` |
 | Phụ lục | `phuluc.tex` | Cấu trúc mã, đoạn mã lõi, bảng lệnh tái lập → bảng/hình, nguồn gốc dữ liệu, ảnh web |
 
 **Ba khoảng trống nghiên cứu** đề tài nhắm tới (Ch1 §Tổng hợp): (1) so sánh trực tiếp truyền thống vs học sâu trên cùng tập test biển Việt Nam, theo kích thước, có CI;
@@ -856,7 +910,7 @@ latexmk -xelatex -outdir=build main.tex
 # hoặc thủ công: xelatex → biber → xelatex → xelatex
 ```
 
-Cần XeLaTeX (do `fontspec`) + Biber. VS Code: mở đúng thư mục `BaoCao/Nhom07`, chọn recipe "XeLaTeX + Biber + XeLaTeX x2". PDF ở `build/main.pdf`.
+Cần XeLaTeX (do `fontspec`) + Biber. VS Code: mở đúng thư mục `BaoCao/Nhom07`, chọn recipe "XeLaTeX + Biber + XeLaTeX x2". PDF ở `build/main.pdf`; bản đã biên dịch được commit ở `BaoCao/Nhom07/BaoCao_Nhom07.pdf`.
 Lỗi `fontspec requires either XeTeX or LuaTeX` = chọn sai engine. Hình được sinh bằng script trong `figures/source/` (không chép tay số).
 Ghi chú local trong `note.md`: "chương 2 sửa phát biểu bài toán gộp 2.1.1 2.1.2" — việc còn lại của báo cáo.
 
@@ -864,7 +918,7 @@ Ghi chú local trong `note.md`: "chương 2 sửa phát biểu bài toán gộp 
 
 ## 11. Hạn chế và hướng phát triển
 
-### 11.1. Hạn chế (nói chủ động, đừng đợi bị hỏi)
+### 11.1. Hạn chế (hạn chế có trong báo cáo thì nói chủ động; hai hàng đánh dấu "chỉ nói khi bị hỏi" thì đợi bị hỏi)
 
 | Hạn chế | Hệ quả khi nói |
 |---|---|
@@ -873,10 +927,10 @@ Ghi chú local trong `note.md`: "chương 2 sửa phát biểu bài toán gộp 
 | Lỗi nhãn đã biết (Biển chỉ dẫn hướng đi) | Báo cáo như hạn chế dữ liệu |
 | Không có nhãn chữ | Không có CER/khớp chuỗi; OCR định tính |
 | Ảnh xấu là giả lập | Chưa kiểm chứng ảnh đêm thật; ngưỡng tối nên chọn lại trên val |
-| Không có video đường phố thật | Chưa đo độ ổn định nhãn (E6); webcam GPU chưa đo |
+| Không có video đường phố thật (báo cáo 04/12 bỏ khỏi Hạn chế, vẫn giữ ở Hướng phát triển) | Chưa đo độ ổn định nhãn (E6); webcam GPU chưa đo — chỉ nói khi bị hỏi |
 | Val dùng cho nhiều việc | Chọn epoch YOLO và học bộ xác minh |
 | Bootstrap theo ảnh | Ảnh trong cùng cụm có thể phụ thuộc → CI có thể hẹp hơn thực tế |
-| QCVN 41:2019 đã được thay bằng 41:2024 | Cần rà lại mã hiệu và ý nghĩa |
+| QCVN 41:2019 đã được thay bằng 41:2024 (báo cáo 04/12 bỏ khỏi Hạn chế) | Cần rà lại mã hiệu và ý nghĩa — chỉ nói khi bị hỏi |
 
 ### 11.2. Hướng phát triển (theo Kết luận)
 
@@ -897,25 +951,26 @@ Khi đọc đối chiếu toàn bộ thư mục, có các chỗ chưa khớp. **
 | # | Điểm | Nguồn | Cách nói an toàn | Mức chắc chắn |
 |---|---|---|---|---|
 | 1 | Báo cáo viết "tập kiểm thử không tham gia bất kỳ lựa chọn nào", nhưng chọn 1280 px (T3) và tắt bộ xác minh (T1) dựa trên kết quả đo trên test | `chuong2.tex` §Dữ liệu, `chuong3.tex` Bảng `tab:env`; T3/T1 đo trên test | "Trọng số và tham số mô hình chọn trên val; hai quyết định vận hành (1280 px, tắt xác minh) dựa trên phép đo test, nên E1 không hoàn toàn độc lập — đây là giới hạn" | Chắc chắn có mâu thuẫn câu chữ |
-| 2 | Nhãn "[CV + DL]" cho bộ xác minh LightGBM | `chuong2.tex` (kiến trúc, E2), phụ lục; `pipeline.yaml` ghi `[CV+ML]` | Nói "CV + ML, có ngữ cảnh YOLO" | Chắc chắn |
+| 2 | Nhãn "[CV + DL]" cho bộ xác minh LightGBM | `chuong2.tex` (kiến trúc, E2), `chuong3.tex`, phụ lục; `pipeline.yaml` ghi `[CV+ML]`. Bản S6: Bảng 2.2 mới ghi **CV + ML**, ba chỗ cũ vẫn ghi CV + DL → báo cáo tự lệch, cần sửa cho đồng nhất | Nói "CV + ML, có ngữ cảnh YOLO" | Chắc chắn |
 | 3 | Hình kiến trúc đặt xác minh **trước** theo vết; mã chạy video theo vết trước, xác minh/OCR chạy nền theo vết | `fig:system_pipeline` vs `pipeline.py` | Giải thích hình là sơ đồ chức năng; tách luồng ảnh tĩnh / video như §6.1 | Chắc chắn |
-| 4 | README ghi đọc số "km/h, m, T" | `README.md` vs `chuong2.tex` §Phạm vi | Chỉ km/h và m; T thuộc lớp gộp, không trong phạm vi | Chắc chắn |
+| 4 | ~~README ghi đọc số "km/h, m, T"~~ **Đã xử lý:** README mới (26/11) ghi "km/h, m" | `README.md` §1.3 vs `chuong2.tex` §Phạm vi | Chỉ km/h và m; T thuộc lớp gộp, không trong phạm vi | Chắc chắn |
 | 5 | 9.450 biển train vs 9.449 vùng huấn luyện E8 | `tab:split` vs §E8 | `scripts/compare_traditional_dl.py` (dòng ~43) **bỏ qua vùng cắt rỗng** (`crop.size == 0`, khung suy biến sau khi làm tròn tọa độ). Nói: "*một khung quá nhỏ cho vùng cắt rỗng nên bị bỏ khi trích đặc trưng*". Chưa chỉ ra được đúng khung nào vì máy này không có dữ liệu | Gần chắc (theo mã) |
 | 6 | Test 826 ảnh nhưng nhóm tương đồng cộng lại 779 ảnh (243 + 271 + 265); số biển 667 + 746 + 604 = 2.017 đủ | `fig:similarity`, `similarity.csv` | **Đã giải thích theo mã:** `scripts/analyze_run.py: similarity_groups()` đếm `anh = nunique(image)` trên **bảng biển thật**, nên ảnh không có biển không được đếm → 826 − 779 = **47 ảnh nền trong test** (trong 53 ảnh nền toàn bộ). FP trên ảnh nền vẫn được tính vào precision | Chắc chắn (theo mã) |
 | 7 | Chênh lệch biển lớn E8: báo cáo −10,4 điểm, bàn giao 12/11 ghi −10,5 | `chuong3.tex` vs `docs/handover/2026-11-12` | Dùng số trong báo cáo (−10,4) | Làm tròn khác nhau |
 | 8 | Recall nhóm tương đồng "trung bình" (0,875) chỉ có ở bàn giao, báo cáo chỉ nêu hai đầu | handover §4.5 | Chỉ nói hai đầu 0,978 → 0,805 trừ khi đã mở hình | — |
-| 9 | Phân công ghi "gán nhãn OCR" nhưng báo cáo nói không có nhãn chữ | `phancong.tex` vs `chuong2.tex` | Phân biệt nhiệm vụ kế hoạch với sản phẩm thực tế; không nói đã có tập nhãn OCR | Chắc chắn |
+| 9 | ~~Phân công ghi "gán nhãn OCR"~~ **Đã xử lý 04/12:** `phancong.tex` mới không còn nhiệm vụ này; vẫn không nói đã có nhãn chữ | `phancong.tex` vs `chuong2.tex` | Phân biệt nhiệm vụ kế hoạch với sản phẩm thực tế; không nói đã có tập nhãn OCR | Chắc chắn |
 | 10 | Phụ lục ghi tải dữ liệu vào `dataset/raw`; cấu hình dùng `dataset/merged_dataset_traffic_signs` | `phuluc.tex` vs `configs/data.yaml` | Khi hướng dẫn chạy, theo `configs/data.yaml` | Chắc chắn |
 | 11 | 22,5 ms bị gọi là "hệ thống đầy đủ" | `tab:e1` chú thích | Chỉ gồm chất lượng + tăng cường + phát hiện; không gồm OCR, mạng, hiển thị | Chắc chắn |
 | 12 | Sprint plan còn ghi "Chương 7 Kết luận", báo cáo Word/LaTeX TBD | `docs/03_SPRINT_PLAN.md` | Báo cáo thực tế là LaTeX 3 chương + Kết luận; sprint plan là kế hoạch cũ | Chắc chắn |
-| 13 | Danh mục theo QCVN 41:2019 | `classes.yaml`, báo cáo | Nói "danh mục nhãn của dữ liệu đối chiếu QCVN 41:2019; quy chuẩn đã thay bằng 41:2024, cần rà lại" | Chắc chắn |
+| 13 | Danh mục theo QCVN 41:2019 (từ 04/12 báo cáo vẫn nêu tên quy chuẩn nhưng **không còn trích** nó trong tài liệu tham khảo, và **không còn ghi** việc quy chuẩn đã được thay trong Hạn chế) | `classes.yaml`, báo cáo | Nói "danh mục nhãn của dữ liệu đối chiếu QCVN 41:2019; quy chuẩn đã thay bằng 41:2024, cần rà lại" | Chắc chắn |
 | 14 | Mẫu hình thức DA/KLTN ICTU (`reportICTU.cls`) khác lớp `ictureport.cls` đang dùng (lề, giãn dòng) | `guide.md` §15.2 | Hỏi giảng viên mẫu nào áp dụng cho môn; chưa tự đổi | Chắc chắn có khác biệt |
 | 15 | Lời cảm ơn còn để trống "ngày …… tháng ……"; bảng phân công có cột chữ ký | `frontmatter/loicamon.tex`, `phancong.tex` | Điền ngày và ký trên bản in trước khi nộp | Chắc chắn |
 | 16 | Hình CNN (Hình 1.3) lấy từ web (nguồn InterData) | `chuong1_nentang.tex` | Nếu bị hỏi: hình minh họa có ghi nguồn, không phải hình nhóm vẽ | Chắc chắn |
+| 17 | Báo cáo ghi tăng cường dữ liệu "mặc định của thư viện", nhưng `configs/yolo.yaml` tại commit huấn luyện `4182dbb` đặt **mixup 0,1, copy-paste 0,1** (Ultralytics mặc định 0) | `chuong2.tex` Bảng 2.2 (bản S6: **Bảng 2.3**, `tab:ch2_detector_config`, vẫn **chưa sửa**) vs `git show 4182dbb:configs/yolo.yaml` | Nói đúng cấu hình đã chạy: "*mặc định thư viện cho HSV, scale, mosaic; thêm mixup và copy-paste 0,1; tắt lật ngang; tắt mosaic 15 epoch cuối*". Nên sửa bảng này | Chắc chắn |
+| 18 | ~~Phân vai README khác `phancong.tex`~~ **Phần lớn đã xử lý (04/12):** `phancong.tex` viết lại theo README §4–5 (theo vết, OCR → Minh; hệ thống CV đối chứng, pipeline → Hoàn; hậu xử lý OCR → Quý; web → Thịnh + Dưỡng; bỏ video demo). Còn lệch nhỏ: README ghi CI cho Minh, video demo cho Thịnh, Quý chính báo cáo; `phancong.tex` ghi CI cho Hoàn, không có video, báo cáo và slide cho Hoàn + Quý | `README.md` §4.1, §5 vs `frontmatter/phancong.tex` | Nói theo `phancong.tex` mới (bảng §3.1). Nếu bị hỏi CI: "Hoàn dựng kho mã và CI, Minh viết `Makefile`, Docker". Không nhắc video demo | Chắc chắn |
+| 19 | ~~Nguồn ảnh 1622×626 ghi ba cách~~ **Đã xử lý (04/12, commit `b74a420`):** Mục 2.2.1, Phụ lục và `DATA_CARD.md` cùng ghi: tác giả gộp Kaggle Vietnam Traffic Signs + Zalo AI 2020 tự gán nhãn; Mục 1.6 ghi bộ dữ liệu có ảnh từ Zalo; trích thêm `kaggle_vnts`, `secret350_repo` | `chuong1_lienquan.tex`, `chuong2.tex`, `phuluc.tex`, `references.bib` | Nói theo §5.1 | Chắc chắn |
 
-| 17 | Báo cáo ghi tăng cường dữ liệu "mặc định của thư viện", nhưng `configs/yolo.yaml` tại commit huấn luyện `4182dbb` đặt **mixup 0,1, copy-paste 0,1** (Ultralytics mặc định 0) | `chuong2.tex` Bảng 2.2 vs `git show 4182dbb:configs/yolo.yaml` | Nói đúng cấu hình đã chạy: "*mặc định thư viện cho HSV, scale, mosaic; thêm mixup và copy-paste 0,1; tắt lật ngang; tắt mosaic 15 epoch cuối*". Nên sửa Bảng 2.2 | Chắc chắn |
-
-**Ai chốt:** Hoàn (TV1) chốt cách nói cho #1, #2, #3; Quý (TV4) quyết định có sửa báo cáo cho #4, #9, #12, #14, #15, #17; Dưỡng (TV5) xác nhận lại #5 trên dữ liệu thật; Minh (TV3) kiểm #10, #17 và README.
+**Ai chốt:** Hoàn (TV1) chốt cách nói cho #1, #2, #3 và phần còn lại của #18 (CI); Quý (TV4) quyết định có sửa báo cáo cho #12, #14, #15, #17; Dưỡng (TV5) xác nhận lại #5 trên dữ liệu thật; Minh (TV3) kiểm #10, #17.
 
 ---
 
@@ -941,7 +996,7 @@ Bài kiểm tra thường xuyên chấm theo 10 tiêu chí; bảng dưới chỉ
 ## 14. Trình bày: bảo vệ cuối kỳ — slide, phân vai, kịch bản, demo
 
 > Thời lượng chính thức chưa được xác nhận. Phương án dưới đây: **≈ 15 phút thuyết trình + ≈ 5 phút demo + hỏi đáp**.
-> Nếu giảng viên giao ít hơn, cắt theo §14.6. Sprint plan yêu cầu thêm video demo 3–5 phút làm dự phòng.
+> Nếu giảng viên giao ít hơn, cắt theo §14.6. Sprint plan yêu cầu video demo 3–5 phút làm dự phòng, nhưng nhóm **không quay** (bảng phân công 04/12 đã bỏ việc này); dự phòng dựa vào `make dev` và ảnh chụp.
 
 ### 14.1. Nguyên tắc phân vai
 
@@ -956,7 +1011,7 @@ Bài kiểm tra thường xuyên chấm theo 10 tiêu chí; bảng dưới chỉ
 | 1 | Bìa: tên đề tài, nhóm 7, thành viên, GVHD | Quý | 0:20 | — |
 | 2 | Bối cảnh và bài toán | Quý | 0:50 | Ảnh đường phố → khung, lớp, số; 3 nhiệm vụ + theo vết |
 | 3 | Mục tiêu M1–M4 và phạm vi | Quý | 0:50 | 27 lớp; đọc km/h và m; không đèn/vạch/điều khiển xe |
-| 4 | Dữ liệu: nguồn, nhãn, 32 → 27 | Dưỡng | 0:50 | Roboflow CC BY 4.0; nhóm không tự thu; một dòng nhãn YOLO |
+| 4 | Dữ liệu: nguồn, nhãn, 32 → 27 | Dưỡng | 0:50 | Roboflow CC BY 4.0, tác giả gộp Kaggle + Zalo AI 2020; nhóm không tự thu; một dòng nhãn YOLO |
 | 5 | Chuẩn bị dữ liệu: audit, pHash, chia cụm | Dưỡng | 1:00 | 67 ảnh loại; 3.889 cụm; bảng 3.707/853/826 |
 | 6 | EDA: biển nhỏ, mất cân bằng | Dưỡng | 0:50 | 53,7 % < 32 px; chênh 22 lần → dẫn sang thiết kế |
 | 7 | Kiến trúc hai hệ thống | Hoàn | 1:00 | Đi một vòng theo mũi tên; CV/ML/DL từng khâu; nhánh đối chứng để so sánh |
@@ -969,9 +1024,11 @@ Bài kiểm tra thường xuyên chấm theo 10 tiêu chí; bảng dưới chỉ
 | 14 | T4: ảnh xấu | Thịnh | 0:50 | 0,686 → 0,822; "luôn CLAHE" hại ảnh nhiễu → cần đánh giá chất lượng |
 | 15 | E8: thủ công vs học sâu | Hoàn | 1:00 | Nói điều kiện trước: truyền thống được cho vị trí; 91,0 vs 92,4; nút thắt là định vị |
 | 16 | T1 + E1: bộ xác minh và hệ thống mặc định | Hoàn | 0:50 | Kết quả âm trung thực; P 0,862 / R 0,917 / F1 0,889 |
-| 17 | Hạn chế và hướng phát triển | Dưỡng | 0:50 | OCR định tính, chưa có video thật, một seed, dữ liệu cùng nguồn, QCVN 2024 |
+| 17 | Hạn chế và hướng phát triển | Dưỡng | 0:50 | Theo Mục 3.11.3 bản 04/12: một seed, dữ liệu cùng nguồn, không có nhãn chữ (OCR định tính), ảnh xấu giả lập; hướng phát triển gồm đo trên video thật |
 | 18 | Kết luận + chuyển sang demo | Quý | 0:40 | 4 bài học; mời xem demo |
 | — | **Demo trực tiếp** | Minh (thao tác), Thịnh (thuyết minh phần CV) | 5:00 | §14.4 |
+
+Slide 10 (CV đối chứng) theo phân công 04/12 là phần của Hoàn; Hoàn quyết định có đổi người dẫn.
 
 Tổng thuyết trình ≈ 15 phút. Mỗi người nói 2,5–3,5 phút, cân bằng giữa các thành viên.
 **Slide dự phòng** (sau slide cuối, chỉ mở khi bị hỏi): bảng cấu hình huấn luyện; bảng T1 đầy đủ; bảng E8 theo kích thước; bảng tốc độ; recall theo lớp; tương đồng; bảng 27 lớp; HOG 324 chiều; công thức mAP.
@@ -1002,7 +1059,7 @@ Quy tắc demo: thay đổi **một** công tắc mỗi lần; giữ cùng ảnh
 
 ### 14.5. Chuẩn bị máy demo và phương án dự phòng
 
-**Trước buổi bảo vệ (D−1 và sáng hôm đó):**
+**Trước buổi bảo vệ (D−1 và sáng hôm đó; nếu bảo vệ ngay hôm nay thì làm hết trong buổi sáng):**
 - [ ] Máy demo có đủ `models/current/yolo11.pt`, `hog_svm.joblib`, `verifier.joblib`, `models/vietocr/*`, `dataset/processed/v1/test/images`.
 - [ ] `make up` (hoặc `make up-gpu`) chạy được, mở http://localhost:18080; `/health` báo 4/4 mô hình.
 - [ ] Chạy thử đủ 6 bước demo **trên đúng máy sẽ dùng**, bấm giờ.
@@ -1010,8 +1067,8 @@ Quy tắc demo: thay đổi **một** công tắc mỗi lần; giữ cùng ảnh
 - [ ] Mở sẵn: PDF báo cáo, slide, trang web đã chạy một lần (để nạp mô hình — khởi động mất ≈ 11 s).
 - [ ] Không huấn luyện, không cập nhật thư viện, không `git pull` trong ngày bảo vệ.
 
-**Dự phòng (theo thứ tự):** (1) chạy `make dev` thay Docker; (2) video demo 3–5 phút đã quay sẵn; (3) ảnh chụp từng bước demo trong slide dự phòng.
-Nói rõ "đây là video quay từ hệ thống" — không trình bày video như chạy trực tiếp.
+**Dự phòng (theo thứ tự):** (1) chạy `make dev` thay Docker; (2) ảnh chụp từng bước demo trong slide dự phòng. Nhóm không có video demo quay sẵn.
+Nếu kịp quay trước giờ bảo vệ thì nói rõ "đây là video quay từ hệ thống", không trình bày như chạy trực tiếp.
 
 ### 14.6. Nếu bị rút thời gian
 
@@ -1086,10 +1143,10 @@ Nói rõ "đây là video quay từ hệ thống" — không trình bày video n
 43. **Vì sao cần Docker?** Môi trường nhất quán CPU/GPU, chạy offline, ai cũng khởi động bằng một lệnh.
 44. **Video và webcam khác ảnh tĩnh thế nào trong pipeline?** Phát hiện + theo vết mỗi khung; xác minh/OCR chạy nền theo vết khi vết mới hoặc sau 10 khung.
 45. **Làm sao bảo đảm số liệu không chép tay?** Mọi lần chạy ghi `experiments/registry.csv`; biểu đồ sinh bằng script từ cùng tệp kết quả; Phụ lục có bảng lệnh tái lập từng bảng/hình.
-46. **Nhóm làm việc thế nào?** Scrum 6 sprint × 1 tuần, Trello, Git flow (nhánh feature → PR vào `develop`), CI, ADR ghi quyết định, SRS cập nhật liên tục.
+46. **Nhóm làm việc thế nào?** Scrum 6 sprint × 1 tuần, Trello, Git flow (nhánh `feature/*`, `fix/*`, `docs/*` → Merge Request vào `develop`, `main` chỉ nhận bản phát hành; chạy `make ci` trước khi tạo; TV1 hoặc TV3 review), CI, ADR ghi quyết định, SRS cập nhật liên tục.
 47. **Giấy phép Ultralytics ảnh hưởng gì?** AGPL-3.0: đồ án học thuật ghi nguồn; nếu thương mại hóa phải tuân AGPL hoặc mua giấy phép.
 48. **Nhóm có dùng công cụ AI hỗ trợ không?** Trả lời trung thực theo thực tế của nhóm (hồ sơ bàn giao ghi được lập với trợ giúp của Claude Code). Nhấn mạnh: số liệu đến từ các lần chạy có ghi nhận, nhóm kiểm và hiểu từng bước — chính là lý do có tài liệu này.
-49. **Danh mục biển còn đúng quy chuẩn hiện hành?** Theo QCVN 41:2019; đã được thay bằng 41:2024 từ 01/01/2025 → cần rà lại; đã ghi trong Hạn chế.
+49. **Danh mục biển còn đúng quy chuẩn hiện hành?** Theo QCVN 41:2019; đã được thay bằng 41:2024 từ 01/01/2025 → cần rà lại. Báo cáo bản 04/12 không còn ghi điều này trong Hạn chế; trả lời thẳng như trên.
 50. **Nếu có thêm 1 tháng, làm gì trước?** Nhãn chữ để đo OCR; video thật để đo theo vết; tập ngoài phân phối; nhiều seed. Ưu tiên đo được trước khi thêm mô hình.
 
 **D. Lý thuyết nền (Chương 1) — giảng viên hay hỏi để kiểm tra hiểu bài**
@@ -1119,31 +1176,42 @@ Nói rõ "đây là video quay từ hệ thống" — không trình bày video n
 73. **Điểm 0,8 có phải xác suất 80 %?** Chưa chắc; cần hiệu chỉnh (ví dụ isotonic) trên dữ liệu thích hợp. Hiệu chỉnh khác với chọn ngưỡng.
 74. **Vì sao đặc trưng cục bộ (SIFT) kém trên biển nhỏ, còn HOG ổn?** SIFT cần điểm nổi bật ổn định; vùng nhỏ, phẳng không có đủ điểm. HOG mô tả toàn vùng bằng hướng nét theo ô, không cần điểm khóa.
 
+**E. Kiến trúc YOLO11s** (theo báo cáo nhánh S6, Mục 2.4.1, Hình 2.7; chi tiết §6.4)
+
+75. **YOLO11s gồm những phần nào?** Backbone trích đặc trưng (Conv + C3k2, SPPF, C2PSA); neck trộn đặc trưng nhiều mức theo FPN (trên xuống) và PANet (dưới lên); head dự đoán khung và lớp ở ba mức P3, P4, P5. Mô hình của nhóm có 9,44 triệu tham số.
+76. **C3k2, SPPF, C2PSA khác nhau thế nào?** C3k2 là khối CSP: chia đôi kênh, chỉ một nửa qua các Bottleneck → giảm tính toán và gradient trùng lặp. SPPF gộp cực đại 5×5 ba lần nối tiếp để lấy ngữ cảnh nhiều phạm vi. C2PSA thêm tự chú ý đa đầu trên một nửa số kênh ở P5 (4 đầu, 256 kênh) để mô hình hóa quan hệ toàn cục với chi phí thấp.
+77. **Mức đặc trưng nào quan trọng nhất với dữ liệu của nhóm?** P3 (bước 8, 120×120 ở 960 px), vì 53,7 % biển có cạnh dưới 32 px và P3 giữ độ phân giải cao nhất; neck đưa ngữ nghĩa từ P5 xuống P3. Suy luận 1280 px (T3) làm P3 thành 160×160. Đây là lập luận từ thiết kế mạng và EDA (báo cáo viết "nhiều khả năng đóng vai trò lớn nhất"); nhóm chưa đo riêng vai trò từng mức.
+78. **YOLO11 có dùng hộp neo không?** Không. Nhánh hộp dự đoán khoảng cách từ mỗi điểm lưới tới bốn cạnh; mỗi khoảng cách là phân bố 16 mức, giải mã bằng kỳ vọng. Ở 960 px có 18.900 vị trí dự đoán, sau đó lọc bằng NMS.
+79. **Hàm mất mát gồm những gì?** CIoU cho khung (chồng lấn, khoảng cách tâm, tỉ lệ khung), trọng số 7,5; BCE cho điểm lớp, 0,5; DFL cho phân bố khoảng cách, 1,5. Đây là mặc định thư viện, nhóm không chỉnh.
+80. **Khi huấn luyện, vị trí nào là mẫu dương?** Gán nhãn căn chỉnh nhiệm vụ (TAL): với mỗi biển thật, xếp hạng vị trí theo t = s^0,5 · u^6 (s điểm lớp, u IoU), lấy 10 vị trí cao nhất. Vị trí vừa phân loại đúng vừa định vị tốt được ưu tiên.
+
 ### 15.3. Câu hỏi về đóng góp cá nhân (mỗi người chuẩn bị 1 phút)
 
 | Thành viên | Phải nói được |
 |---|---|
-| Hoàn | Thiết kế giao thức đánh giá, T0/T1, E8, vì sao tắt bộ xác minh; vai trò review |
-| Thịnh | Tăng cường thích nghi, pipeline CV đối chứng, tracking, cắt vùng OCR; các trang React |
-| Minh | Notebook fine-tune, cấu hình huấn luyện, T3, tích hợp VietOCR, FastAPI/WebSocket, Docker |
-| Quý | Cấu trúc báo cáo, nội dung biển/QCVN, slide, video; phần cùng kiểm thử, đánh giá |
-| Dưỡng | Audit, pHash, chia cụm, đóng gói, EDA; benchmark, kiểm thử chấp nhận |
+| Hoàn | Kiến trúc, API, kho mã, CI, review; ghép pipeline; bộ xác minh (T0/T1, vì sao tắt); hệ thống CV đối chứng (E8); giao thức đánh giá, ablation; báo cáo |
+| Thịnh | Đánh giá chất lượng + tăng cường thích nghi (T4); cắt vùng số cho OCR; vẽ kết quả; các trang React |
+| Minh | Notebook fine-tune, cấu hình huấn luyện, trọng số dùng cho T3; theo vết Kalman + Hungarian; tích hợp VietOCR, biển phụ; FastAPI/WebSocket, job video; Docker, tối ưu |
+| Quý | Hậu xử lý OCR (`parse_value`, `correct_text`, `parse_meaning`, `vote`); nội dung 27 lớp/QCVN; báo cáo, slide |
+| Dưỡng | Audit, pHash, chia cụm, đóng gói, EDA; ảnh suy giảm (T4), benchmark tốc độ, kiểm thử, hồi quy; trang Thư viện / Dữ liệu |
 
 Sau đó mỗi người nói thêm **một câu nối phần mình với phần của người khác** (ví dụ Dưỡng: "chia theo cụm là lý do nhóm có thể tin con số E1 của Hoàn").
 
 **Câu trả lời mẫu ≈ 1 phút** (giữ ý và số kèm điều kiện, không cần thuộc chữ; mỗi bản theo khung *việc → quyết định có lý do → bằng chứng → giới hạn → nối sang phần khác*):
 
-- **Hoàn (TV1):** "Em thiết kế giao thức đánh giá chung cho mọi thí nghiệm: chấm ở ngưỡng hiển thị 0,25, đúng lớp, IoU ≥ 0,5, tách theo kích thước biển, có khoảng tin cậy bootstrap. Trên giao thức đó em làm T0/T1 cho bộ xác minh LightGBM. T0 cho thấy 68–71 % phát hiện sai là vùng nền, nghe thì có nhiều chỗ để sửa, nhưng điểm của YOLO đã đạt AUC 0,941. Ở cùng recall, bộ xác minh chỉ hơn +0,005 precision, CI từ −0,012 đến +0,022 chứa 0, nên nhóm tắt mặc định và ghi là kết quả âm. Em cũng thiết kế E8 sao cho so công bằng: phương pháp truyền thống được cho sẵn vị trí, nên phải so thêm trên 1.956 biển YOLO tìm thấy. Giới hạn: chỉ một lần huấn luyện, CI chưa phản ánh biến động giữa các seed. Phần của em dựa trên việc chia cụm của Dưỡng; không có nó thì mọi CI đều quá lạc quan."
-- **Thịnh (TV2):** "Em làm khâu đánh giá chất lượng và tăng cường thích nghi: đo độ sáng kênh V, tương phản kênh L, phương sai Laplacian trên ảnh thu nhỏ 320 px, chỉ khi ảnh tối mới áp Gamma + CLAHE. T4 cho thấy recall ảnh rất tối tăng 0,686 → 0,822, còn nếu luôn áp CLAHE thì recall ảnh nhiễu tụt 0,799 → 0,706, vì vậy phải có bước đánh giá trước. Em làm pipeline đối chứng HSV, hình thái học, contour và lọc hình dạng; tracking Kalman + Hungarian; cắt vùng số/chữ cho OCR; và các trang React. Giới hạn: ảnh tối là giả lập, lọc song phương chưa có bằng chứng, tracking chưa đo trên video thật. Khâu cắt vùng của em chính là thứ quyết định VietOCR mà Minh tích hợp có đọc được hay không."
-- **Minh (TV3):** "Em viết một template notebook, sinh ra ba bản local/Colab/Kaggle, có kiểm SHA-256 dữ liệu và tự ghi vào sổ thí nghiệm. Em fine-tune YOLO11s từ COCO ở 960 px, 80 epoch, AdamW lr 0,001, tắt lật ngang vì biển trái/phải đổi nghĩa, tắt mosaic 15 epoch cuối. Kết quả mAP@50 khoảng 0,89–0,91 trên test. S1 cho thấy lỗi chính là bỏ sót biển dưới 16 px, nên em làm T3: cùng trọng số, suy luận 1280 px đưa recall nhóm này từ 0,634 lên 0,737, precision giữ 0,861, chậm thêm khoảng 15 %. Em ghép các khâu vào `Recognizer.process()`, dùng chung cho API ảnh, video và webcam. Với video, OCR chạy nền theo từng vết để không chặn phát hiện; WebSocket có back-pressure một khung. Em đóng gói Docker chạy offline. Giới hạn: một seed, webcam GPU qua web chưa đo, OCR chưa có số định lượng. Các khâu CV của Thịnh đều có công tắc trong pipeline, nhờ vậy đo được E2."
-- **Quý (TV4):** "Em chủ trì báo cáo LaTeX: bố cục ba chương, mọi bảng/hình sinh từ cùng tệp kết quả bằng script để không chép tay số. Em phụ trách nội dung biển báo: ánh xạ 27 lớp sang tên và ý nghĩa QCVN 41:2019, đồng thời ghi rõ quy chuẩn đã được thay bằng 41:2024 nên cần rà lại. Em làm slide, video demo và cùng kiểm thử. Em cũng giữ cho câu chữ khớp với số đo, ví dụ ghi OCR là định tính vì không có nhãn chữ. Phần nội dung QCVN của em là thứ API trả ra cạnh mỗi phát hiện."
-- **Dưỡng (TV5):** "Em kiểm tra toàn bộ 5.453 ảnh, loại 67 ảnh có lý do; gom ảnh gần trùng bằng pHash 64 bit, Hamming ≤ 6, được 3.889 cụm; chia 70/15/15 **theo cụm**, phân tầng theo lớp và độ phân giải, seed 42, đóng gói v1 kèm SHA-256. Lý do bỏ bản chia gốc: có cụm gần trùng vắt qua các tập và 6 lớp vắng trong test. EDA của em chỉ ra 53,7 % biển dưới 32 px, từ đó nhóm phân tích theo kích thước và làm T3. Giới hạn: pHash không bắt hết ảnh cùng tuyến đường, nên còn phân tích theo mức tương đồng. Ở nhóm khác train nhất, recall 0,805. Em cũng làm benchmark tốc độ và kiểm thử chấp nhận cho hệ thống của Minh."
+- **Hoàn (TV1):** "Em thiết kế giao thức đánh giá chung cho mọi thí nghiệm: chấm ở ngưỡng hiển thị 0,25, đúng lớp, IoU ≥ 0,5, tách theo kích thước biển, có khoảng tin cậy bootstrap. Trên giao thức đó em làm T0/T1 cho bộ xác minh LightGBM. T0 cho thấy 68–71 % phát hiện sai là vùng nền, nghe thì có nhiều chỗ để sửa, nhưng điểm của YOLO đã đạt AUC 0,941. Ở cùng recall, bộ xác minh chỉ hơn +0,005 precision, CI từ −0,012 đến +0,022 chứa 0, nên nhóm tắt mặc định và ghi là kết quả âm. Em xây hệ thống CV đối chứng HSV → hình thái học → contour → HOG + màu → SVM và thiết kế E8 sao cho so công bằng: phương pháp truyền thống được cho sẵn vị trí, nên phải so thêm trên 1.956 biển YOLO tìm thấy. Giới hạn: chỉ một lần huấn luyện, CI chưa phản ánh biến động giữa các seed. Phần của em dựa trên việc chia cụm của Dưỡng; không có nó thì mọi CI đều quá lạc quan."
+- **Thịnh (TV2):** "Em làm khâu đánh giá chất lượng và tăng cường thích nghi: đo độ sáng kênh V, tương phản kênh L, phương sai Laplacian trên ảnh thu nhỏ 320 px, chỉ khi ảnh tối mới áp Gamma + CLAHE. T4 cho thấy recall ảnh rất tối tăng 0,686 → 0,822, còn nếu luôn áp CLAHE thì recall ảnh nhiễu tụt 0,799 → 0,706, vì vậy phải có bước đánh giá trước. Em viết hàm cắt vùng số (`value_region`) để đưa vào đọc giá trị, phần vẽ khung và nhãn lên ảnh kết quả, và các trang React. Giới hạn: ảnh tối là giả lập, lọc song phương chưa có bằng chứng. Khâu cắt vùng của em quyết định VietOCR mà Minh tích hợp có đọc được hay không, còn ảnh suy giảm để đo T4 do Dưỡng tạo."
+- **Minh (TV3):** "Em viết một template notebook, sinh ra ba bản local/Colab/Kaggle, có kiểm SHA-256 dữ liệu và tự ghi vào sổ thí nghiệm. Em fine-tune YOLO11s từ COCO ở 960 px, 80 epoch, AdamW lr 0,001, tắt lật ngang vì biển trái/phải đổi nghĩa, tắt mosaic 15 epoch cuối. Kết quả mAP@50 khoảng 0,89–0,91 trên test. S1 cho thấy lỗi chính là bỏ sót biển dưới 16 px, nên nhóm làm T3 trên trọng số của em: cùng trọng số, suy luận 1280 px đưa recall nhóm này từ 0,634 lên 0,737, precision giữ 0,861, chậm thêm khoảng 15 %. Em làm theo vết Kalman + Hungarian theo IoU, tích hợp VietOCR đọc chữ và biển phụ, và phần API: ảnh, job video, WebSocket có back-pressure một khung; với video, OCR chạy nền theo từng vết để không chặn phát hiện. Em đóng gói Docker chạy offline. Giới hạn: một seed, theo vết chưa đo trên video thật, OCR chưa có số định lượng. Các khâu của em được Hoàn ghép vào `Recognizer.process()`, dùng chung cho ảnh, video và webcam."
+- **Quý (TV4):** "Em cùng Hoàn viết báo cáo LaTeX và làm slide; báo cáo dùng bảng/hình sinh bằng script từ cùng tệp kết quả nên không chép tay số. Em phụ trách nội dung biển báo: ánh xạ 27 lớp sang tên và ý nghĩa theo QCVN 41:2019. Em viết phần hậu xử lý OCR: lấy số hợp lệ theo đơn vị của lớp (ví dụ chỉ nhận giá trị tốc độ hợp lệ cho km/h), khớp mờ chữ với từ điển, tách khung giờ, khoảng cách, loại xe được miễn từ chữ biển phụ, và bỏ phiếu theo tổng độ tin cậy qua các lần đọc của cùng một vết. Giới hạn: không có nhãn chữ nên chỉ đánh giá OCR định tính. Phần hậu xử lý của em nhận chữ từ VietOCR của Minh, còn nội dung QCVN là thứ API trả ra cạnh mỗi phát hiện."
+- **Dưỡng (TV5):** "Em kiểm tra toàn bộ 5.453 ảnh, loại 67 ảnh có lý do; gom ảnh gần trùng bằng pHash 64 bit, Hamming ≤ 6, được 3.889 cụm; chia 70/15/15 **theo cụm**, phân tầng theo lớp và độ phân giải, seed 42, đóng gói v1 kèm SHA-256. Lý do bỏ bản chia gốc: có cụm gần trùng vắt qua các tập và 6 lớp vắng trong test. EDA của em chỉ ra 53,7 % biển dưới 32 px, từ đó nhóm phân tích theo kích thước và làm T3. Giới hạn: pHash không bắt hết ảnh cùng tuyến đường, nên còn phân tích theo mức tương đồng. Ở nhóm khác train nhất, recall 0,805. Em viết các hàm tạo ảnh suy giảm (làm tối, nhiễu, mờ chuyển động) dùng cho T4, đo tốc độ, kiểm thử và hồi quy, và làm trang Thư viện, Dữ liệu trên web."
 
 ---
 
 ## 16. Lịch luyện tập và phiếu tự kiểm tra
 
-### 16.1. Lịch đề xuất (hôm nay 20/11; bảo vệ dự kiến tuần 27/11–04/12)
+### 16.1. Lịch đề xuất (lập 20/11; đợt bảo vệ 27/11–04/12)
+
+> Đến 04/12 các mốc 20/11–03/12 dưới đây đã qua; giữ lại để tra. Còn hiệu lực: dòng **Ngày bảo vệ**. Mục "chốt 17 điểm" nay là 19 điểm (thêm §12 #18, #19); đến 04/12 #4, #9, #19 đã xử lý, #18 còn chỗ nhỏ về CI.
 
 | Ngày | Việc | Ai |
 |---|---|---|
@@ -1151,7 +1219,7 @@ Sau đó mỗi người nói thêm **một câu nối phần mình với phần 
 | 22/11 | **Buổi 1:** mỗi người tự vẽ pipeline, nói 2 phút; chốt 17 điểm ở §12 | Cả nhóm, Hoàn chủ trì |
 | 23–24/11 | Quý làm slide theo §14.2; mỗi người viết ghi chú nói cho slide mình | Quý + từng người |
 | 25/11 | **Buổi 2:** tính tay ví dụ P/R/F1, IoU, HOG 324; đọc 4 bảng (T3, T4, E8, T1) có điều kiện | Cả nhóm |
-| 26/11 | Minh + Dưỡng kiểm máy demo (§14.5); Thịnh + Minh quay video demo dự phòng | Minh, Dưỡng, Thịnh |
+| 26/11 | Minh + Dưỡng kiểm máy demo (§14.5); Thịnh + Minh quay video demo dự phòng (**không làm**, đã bỏ khỏi phân công 04/12) | Minh, Dưỡng, Thịnh |
 | 28/11 | **Diễn tập 1:** bấm giờ toàn bài, chưa demo | Cả nhóm |
 | 01/12 | **Diễn tập 2:** demo trực tiếp + hỏi đáp ngẫu nhiên 15 câu §15 (người hỏi chỉ định người trả lời) | Cả nhóm |
 | 02–03/12 | Sửa slide theo diễn tập; luyện câu mỗi người còn yếu | Cả nhóm |
@@ -1179,7 +1247,7 @@ Sau đó mỗi người nói thêm **một câu nối phần mình với phần 
 - [ ] Chạy được demo bước 1–5 hoặc thuyết minh được khi người khác thao tác.
 - [ ] Mở được `Recognizer.process()` và kể lại luồng ảnh tĩnh / video theo §9.6 (c)–(e); giải thích được back-pressure WebSocket.
 - [ ] Nói được câu trả lời mẫu 1 phút của mình (§15.3) và tóm được phần của ít nhất 2 người khác.
-- [ ] Trả lời được ít nhất 60/74 câu ở §15 (gồm nhóm D lý thuyết) không nhìn tài liệu.
+- [ ] Trả lời được ít nhất 65/80 câu ở §15 (gồm nhóm D lý thuyết và nhóm E kiến trúc YOLO11s) không nhìn tài liệu.
 - [ ] Khi giảng viên chỉ một số hình/bảng bất kỳ (ví dụ "Hình 3.8"), nói được hình đó trình bày gì và kết luận gì (§20).
 
 ---
@@ -1188,7 +1256,7 @@ Sau đó mỗi người nói thêm **một câu nối phần mình với phần 
 
 | Cần tra | Mở |
 |---|---|
-| Báo cáo (nguồn chính thức của mọi số) | `BaoCao/Nhom07/chapters/{modau,chuong2,chuong3,ketluan,phuluc}.tex`; PDF `BaoCao/Nhom07/build/main.pdf` |
+| Báo cáo (nguồn chính thức của mọi số) | `BaoCao/Nhom07/chapters/{modau,chuong2,chuong3,ketluan,phuluc}.tex`; PDF `BaoCao/Nhom07/BaoCao_Nhom07.pdf` (commit 04/12) hoặc `build/main.pdf` khi tự biên dịch |
 | Guide bài kiểm tra 2 (công thức, 10 tiêu chí) | `BaoCao/Nhom07/guide.md` |
 | Phân công, bìa | `BaoCao/Nhom07/frontmatter/phancong.tex`, `metadata.tex` |
 | Cấu hình chạy, 27 lớp | `configs/pipeline.yaml`, `configs/classes.yaml`, `configs/ocr.yaml`, `configs/data.yaml` |
@@ -1198,11 +1266,14 @@ Sau đó mỗi người nói thêm **một câu nối phần mình với phần 
 | E8/T4 | `docs/danh_gia/S3_E8_T4_phuong_phap_truyen_thong.md` |
 | E1/E2/E4/T3 | `docs/danh_gia/S3_danh_gia_he_thong.md`, `docs/danh_gia/S3_he_thong/*.csv` |
 | Dữ liệu | `docs/data/DATA_CARD.md`, `docs/data/review/` |
-| Quyết định kiến trúc | `docs/adr/ADR-001…009` |
+| Quyết định kiến trúc | `docs/adr/ADR-001…007`, `ADR-009` (không có ADR-008) |
+| Ai phụ trách tệp nào | `README.md` §4 (nhiệm vụ theo sprint), §5 (ma trận phụ trách mã nguồn) |
 | Yêu cầu, kế hoạch | `docs/02_SRS.md`, `docs/03_SPRINT_PLAN.md`, `docs/00_PHUONG_AN.md`, `docs/04_BAO_CAO_DE_XUAT.md` |
 | Lịch sử, kịch bản demo gốc | `docs/handover/2026-11-12_ban_giao.md` (§7 demo), `2026-11-13_bao_cao.md` |
 | Tài liệu tham khảo đã xác thực | `docs/research/README.md`, `docs/research/tai_lieu_bao_cao.md` |
 | Sổ đăng ký thí nghiệm | `experiments/registry.csv` |
+| Hình kiến trúc YOLO11s (bản S6) | `BaoCao/Nhom07/figures/drawio/Fig_yolo11s_kien_truc.drawio`, sinh bởi `figures/source/make_drawio.py` |
+| Hình ảnh mẫu dữ liệu (bản S6) | `BaoCao/Nhom07/figures/source/make_dataset_samples.py` |
 | Chạy trên Windows | `docs/HUONG_DAN_CHAY_WINDOWS.md` |
 
 Khi báo cáo hoặc cấu hình thay đổi, kiểm lại con số ở đây trước khi dùng để nói. Không thay một số trong kịch bản bằng số đẹp hơn từ thí nghiệm khác mà bỏ mất điều kiện đo.
@@ -1210,6 +1281,9 @@ Khi báo cáo hoặc cấu hình thay đổi, kiểm lại con số ở đây tr
 ---
 
 ## 18. Lý thuyết nền — tóm tắt Chương 1
+
+> Các ghi chú "(Bài X)" dưới đây chỉ để ôn theo bài giảng. Báo cáo bản S6 đã bỏ mọi trích dẫn bài giảng, nên đừng nói "báo cáo trích Bài X".
+> Bản S6 bổ sung cho LightGBM: tách theo histogram, GOSS, EFB.
 
 Chương 1 (`chuong1_nentang.tex`) không trình bày cái mới của nhóm, nhưng là nơi giảng viên hỏi để kiểm tra **hiểu bài**. Mỗi mục dưới đây có dòng "**Trong đề tài:**" để nối lý thuyết với hệ thống — luôn nói kèm dòng đó.
 
@@ -1333,25 +1407,28 @@ Báo cáo chia bốn nhóm công trình; mỗi công trình đều có **vai tr�
 | Nhóm | Công trình | Nội dung chính | Vai trò trong đề tài |
 |---|---|---|---|
 | Dữ liệu & đánh giá | **GTSRB** (2012) | Phân loại vùng đã cắt, 43 lớp; tổ hợp CNN vượt người thử nghiệm | Tách đánh giá phân loại → thiết kế E8 |
-| | **GTSDB** (2013) | Phát hiện trên ảnh đường phố, 900 ảnh (600 train / 300 test), chấm theo nhóm cấm/nguy hiểm/hiệu lệnh; HOG + phân loại tuyến tính là baseline | Phân loại tốt trên vùng cắt không thay được chỉ số phát hiện |
+| | **GTSDB** (2013) | Phát hiện trên ảnh đường phố, 900 ảnh (600 train / 300 test), chấm theo nhóm cấm/nguy hiểm/hiệu lệnh | Phân loại tốt trên vùng cắt không thay được chỉ số phát hiện |
 | | **TT100K** (2016) | 100 nghìn ảnh toàn cảnh, ≈ 30 nghìn biển, phần lớn rất nhỏ; detector cho vật lớn làm kém | Phân tích theo kích thước biển |
 | | **Mapillary** (2020) | Phạm vi toàn cầu, lớp *other-sign*, báo cáo theo kích thước | Tiền lệ cho lớp "Biển báo khác" |
-| | **Zalo AI Challenge 2020** | Ảnh 1622×626, nhiều biển rất nhỏ; nhiều đội dùng cắt ô | Ảnh độ phân giải này chiếm 41 % dữ liệu của nhóm |
-| | **Pham và cs.; Cu và cs.** (2024) | YOLOv5 cho biển Việt Nam (Jetson; bộ biển nguy hiểm theo QCVN 41:2019) | Bối cảnh trong nước; dùng dữ liệu riêng, **chưa so với phương pháp truyền thống** trên cùng tập test |
+| | **Zalo AI Challenge 2020** | Ảnh 1622×626, nhiều biển rất nhỏ — cùng vấn đề biển nhỏ | Một trong hai nguồn của bộ dữ liệu; ảnh độ phân giải này chiếm 41 % số ảnh |
+| | **Vietnam Traffic Signs (Kaggle)**; kho mã của tác giả bộ Roboflow (thêm 04/12) | Nguồn thứ hai (~3.000 ảnh, 52 lớp, CC BY-SA 4.0) và mô tả cách gộp | Ghi nguồn gốc dữ liệu đúng giấy phép (§5.1) |
+| | **Pham và cs.; Cu và cs.** (2024) | YOLOv5 cho biển Việt Nam (Jetson; bộ biển nguy hiểm theo QCVN 41:2019 — báo cáo nêu tên quy chuẩn, không còn trích nó) | Bối cảnh trong nước; dùng dữ liệu riêng, **chưa so với phương pháp truyền thống** trên cùng tập test |
 | CV truyền thống | **De la Escalera và cs.** (1997) | Định vị theo màu + hình dạng, nhận dạng bằng mạng nơ-ron | Nền của pipeline đối chứng |
 | | **Maldonado-Bascón và cs.** (2007) | Phân đoạn màu → SVM tuyến tính phân loại hình dạng → SVM Gauss nhận dạng nội dung | Nền cho SVM sau ứng viên màu |
 | | **Dalal & Triggs** (2005) | HOG: histogram hướng gradient theo ô, chuẩn hóa theo khối | Đặc trưng thủ công chính |
 | | **Vieira** (2025) | Tiền xử lý cho HOG-SVM trên GTSRB: 89,65 % → 91,25 % khi dùng YUV; ghép nhiều bước không luôn tốt hơn | Mốc tham chiếu (không so trực tiếp vì khác dữ liệu) |
 | | **SIFT + túi từ thị giác** | Hiệu quả với vật giàu kết cấu | Đối chứng âm trong E8 |
-| Học sâu & biển nhỏ | **Faster R-CNN**; **YOLO**; tổng quan **Sapkota và cs.** (YOLOv1 → v12) | Hai giai đoạn vs một giai đoạn | Lý do chọn một giai đoạn cho video |
-| | **YOLO11** (Ultralytics) | Khối C3k2, C2PSA; cỡ nano → extra-large; khởi tạo từ COCO | Detector lõi (biến thể s) |
+| Học sâu & biển nhỏ | **Faster R-CNN**; **YOLO** (Redmon 2016) | Hai giai đoạn vs một giai đoạn | Lý do chọn một giai đoạn cho video |
+| | **YOLO11** (Ultralytics; Khanam & Hussain) | Khối C3k2, C2PSA, SPPF; backbone–neck–head; cỡ nano → extra-large; khởi tạo từ COCO | Detector lõi (biến thể s); kiến trúc chi tiết ở Mục 2.4.1 bản S6 (§6.4) |
+| | **Bài gốc cho kiến trúc** (thêm ở bản S6): CSPNet, SPP, YOLOv10 (PSA), FPN, PANet, GFL, TOOD (TAL), CIoU | Nguồn của từng khối/thành phần trong YOLO11s | Trả lời "khối này lấy ý tưởng từ đâu" |
 | | **SAHI** (2022) | Cắt ô chồng lấn: chỉ suy luận cắt ô +5,1–6,8 AP (VisDrone, xView); tinh chỉnh thêm trên ô +12,7–14,5 AP | Thí nghiệm T3 (nhóm chỉ thử phần suy luận vì không huấn luyện lại) |
 | Theo vết & xác minh | **SORT** (2016) | Kalman + Hungarian theo IoU; ≈ 260 FPS; chất lượng phụ thuộc detector | Mô-đun theo vết |
-| | **Šegvić và cs.** (2014) | Chuỗi phát hiện nhất quán theo thời gian, lọc bằng mô hình phân biệt riêng | Ý tưởng bộ xác minh |
 
 **Ba khoảng trống đề tài nhắm tới:** (1) so sánh trực tiếp truyền thống vs học sâu trên cùng tập test biển Việt Nam, theo kích thước, có CI; (2) đo đóng góp từng khâu CV trong hệ thống học sâu, kể cả khâu không có ích; (3) cải thiện biển nhỏ và ảnh tối khi không thể thêm dữ liệu.
 
-Báo cáo có **68 tài liệu tham khảo**, đã đối chiếu DOI/nơi đăng; 4 mục trích arXiv đã đổi sang bản xuất bản; riêng bài ETASR (Pham và cs., 2024) chưa xác minh được DOI nên chỉ ghi URL.
+Bản S6 (`docs/S6-kien-truc-yolo`) bỏ Sapkota và Šegvić khỏi văn bản và Bảng 1.5; nếu bị hỏi về ý tưởng bộ xác minh, giải thích bằng T0/T1 (§8.5), không dẫn Šegvić.
+
+Báo cáo bản S6 (đã merge, nay là `develop`) có **39 tài liệu tham khảo**: cắt từ 75 còn 38 (bỏ tài liệu hướng dẫn web như OpenCV, sklearn, Stanford và bài giảng, giữ nguồn dữ liệu và phần mềm; thêm 8 bài gốc cho kiến trúc YOLO11s), rồi bỏ QCVN 41:2019 và thêm bộ Kaggle + kho mã tác giả dữ liệu. Mục nào cũng có DOI/URL và đều được trích; 20 mục bị chặn truy cập nay trỏ tới bản mở. PDF đã biên dịch lại (`BaoCao/Nhom07/BaoCao_Nhom07.pdf`, 98 trang). Bản in 20/11 có 75 mục, đã đối chiếu DOI/nơi đăng; 4 mục trích arXiv đã đổi sang bản xuất bản; riêng bài ETASR (Pham và cs., 2024) chưa xác minh được DOI nên chỉ ghi URL.
 Nếu bị hỏi "số liệu của bài X có so được với nhóm không?" → **không so trực tiếp**, vì khác dữ liệu, cách chia và chỉ số.
 
 ---
@@ -1359,6 +1436,7 @@ Nếu bị hỏi "số liệu của bài X có so được với nhóm không?" 
 ## 20. Bản đồ hình và bảng trong báo cáo
 
 Giảng viên thường lật PDF và hỏi "Hình 3.x / Bảng 3.x nói gì?". Trả lời theo mẫu: **hình/bảng trình bày gì → điểm cần nhìn → kết luận**. Số thứ tự lấy từ bản biên dịch `build/main.pdf`.
+**Cập nhật 04/12:** Chương 2 ghi theo bản S6, **nay đã merge vào `develop`** (thêm Hình 2.2, Hình 2.7, Bảng 2.2; số trong ngoặc là số của bản in 20/11). Các commit sau đó không đổi số hình/bảng. Chương 1 và Chương 3 không đổi số. In bản nào thì nói theo số của bản đó.
 
 ### 20.1. Hình
 
@@ -1370,13 +1448,15 @@ Giảng viên thường lật PDF và hỏi "Hình 3.x / Bảng 3.x nói gì?". 
 | 1.4 | Các kênh RGB, HSV, Lab (thang xám) | Không phải ảnh mất màu; kênh H tuần hoàn | §18.7 |
 | 1.5 | Co, giãn, mở, đóng; đường bao, khung, tâm | Hàng dưới độc lập với hàng trên | §18.7 |
 | 2.1 | Minh họa bài toán nhận diện | Khung + lớp + giá trị đọc được | §4.1 |
-| 2.2 | (a) 5 bước chuẩn bị dữ liệu, (b) vai trò từng tập | Thanh tỉ lệ số ảnh; C ∈ {1, 10} chọn trên val | §5.3–5.4 |
-| 2.3 | Phân bố kích thước, độ phân giải, số biển/ảnh | Cột đỏ < 16 px, cam 16–32 px → biển rất nhỏ | §5.5 |
-| 2.4 | Số biển 27 lớp theo nhóm; trong ngoặc cạnh trung vị | Mất cân bằng 22 lần | §5.5 |
-| 2.5 | **Kiến trúc hệ thống** (CV xanh lá / DL xanh dương; liền = dữ liệu, đứt = tùy chọn) | Ảnh nhỏ là kết quả trung gian thật trên ảnh test; xác minh vẽ trước theo vết là sơ đồ chức năng | §6.1, §12 #3 |
-| 2.6 | Kiến trúc OCR cơ bản | Tìm vùng chữ → nhận dạng | §6.7 |
-| 2.7 | **Pipeline CV đối chứng** | HSV → ứng viên hình dạng → HOG + HSV → SVM có lớp nền | §6.8 |
-| 2.8 | Các bước CV truyền thống trên ảnh test | Vùng (d) đầu tiên: **áo đỏ bị nhận nhầm "Cấm đỗ xe", xác suất 0,50** — báo động giả điển hình | §6.8 |
+| **2.2** (mới, S6) | Ảnh mẫu: 3 độ phân giải kèm khung nhãn gốc + mẫu biển 12 lớp, viền màu theo nhóm | Nhiều biển chỉ vài chục điểm ảnh | §5.1 |
+| 2.3 (cũ 2.2) | (a) 5 bước chuẩn bị dữ liệu, (b) vai trò từng tập | Thanh tỉ lệ số ảnh; C ∈ {1, 10} chọn trên val | §5.3–5.4 |
+| 2.4 (cũ 2.3) | Phân bố kích thước, độ phân giải, số biển/ảnh | Cột đỏ < 16 px, cam 16–32 px → biển rất nhỏ | §5.5 |
+| 2.5 (cũ 2.4) | Số biển 27 lớp theo nhóm; trong ngoặc cạnh trung vị | Mất cân bằng 22 lần | §5.5 |
+| 2.6 (cũ 2.5) | **Kiến trúc hệ thống** (CV xanh lá / DL xanh dương; liền = dữ liệu, đứt = tùy chọn) | Ảnh nhỏ là kết quả trung gian thật trên ảnh test; xác minh vẽ trước theo vết là sơ đồ chức năng | §6.1, §12 #3 |
+| **2.7** (mới, S6) | **Kiến trúc YOLO11s**: backbone (a), neck FPN + PAN (b), head P3/P4/P5 (c); kích thước đo ở 960 px | P3 120×120 dành cho biển nhỏ; 9,44 triệu tham số | §6.4 |
+| 2.8 (cũ 2.6) | Kiến trúc OCR cơ bản | Tìm vùng chữ → nhận dạng | §6.7 |
+| 2.9 (cũ 2.7) | **Pipeline CV đối chứng** | HSV → ứng viên hình dạng → HOG + HSV → SVM có lớp nền | §6.8 |
+| 2.10 (cũ 2.8) | Các bước CV truyền thống trên ảnh test | Vùng (d) đầu tiên: **áo đỏ bị nhận nhầm "Cấm đỗ xe", xác suất 0,50** — báo động giả điển hình | §6.8 |
 | 3.1 | (a) loss, (b) chỉ số val theo epoch | Giảm đều tới 80; tụt quanh epoch 66 do tắt mosaic; gần bão hòa | §8.2 |
 | 3.2 | Recall 27 lớp + CI Wilson | 24/27 ≥ 0,81; 3 lớp yếu có nguyên nhân | §8.2 |
 | 3.3 | Kết quả theo mức tương đồng với train | R 0,978 → 0,805; P 0,942 → 0,749 | §8.2 |
@@ -1402,8 +1482,9 @@ Giảng viên thường lật PDF và hỏi "Hình 3.x / Bảng 3.x nói gì?". 
 | 1.4 | Đặc điểm một số phép lọc | §18.7 |
 | 1.5 | Tóm tắt nghiên cứu liên quan | §19 |
 | 2.1 | Thống kê chia tập theo cụm | §5.4 |
-| 2.2 | Cấu hình huấn luyện và suy luận YOLO11s | §6.4 |
-| 2.3 | Danh sách thí nghiệm | §8.1 |
+| **2.2** (mới, S6) | Các phương pháp và mô hình theo từng khâu (loại CV/DL/ML, công trình gốc) | §6.9 |
+| 2.3 (cũ 2.2) | Cấu hình huấn luyện và suy luận YOLO11s | §6.4 |
+| 2.4 (cũ 2.3) | Danh sách thí nghiệm | §8.1 |
 | 3.1 | Môi trường thực nghiệm | §8 (đầu mục) |
 | 3.2 | Kết quả YOLO11s 960 px trên test (S1) | §8.2 |
 | 3.3 | Kết quả theo kích thước biển | §8.2 |
@@ -1428,16 +1509,21 @@ Giảng viên thường lật PDF và hỏi "Hình 3.x / Bảng 3.x nói gì?". 
 | API | Application Programming Interface — giao diện lập trình ứng dụng |
 | AP / mAP | Average Precision / Mean AP — độ chính xác trung bình của một lớp / trung bình các lớp |
 | AUC | Area Under the ROC Curve — diện tích dưới đường ROC (0,5 = ngẫu nhiên, 1 = hoàn hảo) |
+| BCE | Binary Cross-Entropy — entropy chéo nhị phân (mất mát lớp của YOLO11) |
 | BoVW | Bag of Visual Words — túi từ thị giác |
 | CER | Character Error Rate — tỉ lệ lỗi ký tự |
 | CI | Confidence Interval — khoảng tin cậy |
+| CIoU | Complete IoU — mất mát khung xét chồng lấn, khoảng cách tâm, tỉ lệ khung |
+| CSP | Cross Stage Partial — chia kênh một phần (ý tưởng của C3k2) |
 | CLAHE | Contrast Limited Adaptive Histogram Equalization — cân bằng histogram thích nghi có giới hạn tương phản |
 | CNN | Convolutional Neural Network — mạng nơ-ron tích chập |
 | CPU / GPU | Bộ xử lý trung tâm / đồ họa |
 | CV | Computer Vision — trong báo cáo: xử lý ảnh và đặc trưng thủ công |
+| DFL | Distribution Focal Loss — mất mát cho phân bố khoảng cách tới cạnh khung |
 | DL / ML | Deep Learning / Machine Learning — học sâu / học máy |
 | EDA | Exploratory Data Analysis — phân tích khám phá dữ liệu |
 | TP / FP / FN | Phát hiện đúng / phát hiện sai / bỏ sót |
+| FPN | Feature Pyramid Network — kim tự tháp đặc trưng (nhánh trên xuống của neck) |
 | FPS | Frames Per Second — số khung hình mỗi giây |
 | HOG | Histogram of Oriented Gradients — histogram hướng gradient |
 | HSV | Hue, Saturation, Value — sắc màu, bão hòa, độ sáng |
@@ -1445,10 +1531,13 @@ Giảng viên thường lật PDF và hỏi "Hình 3.x / Bảng 3.x nói gì?". 
 | NMS | Non-Maximum Suppression — loại khung không cực đại |
 | OCR | Optical Character Recognition — nhận dạng ký tự quang học |
 | pHash | Perceptual Hash — băm cảm nhận |
+| PSA | Partial Self-Attention — tự chú ý một phần (khối C2PSA) |
 | QCVN | Quy chuẩn kỹ thuật quốc gia (41:2019/BGTVT về báo hiệu đường bộ) |
 | RBF | Radial Basis Function — nhân Gauss của SVM |
 | SAHI | Slicing Aided Hyper Inference — suy luận hỗ trợ bằng cắt ô |
 | SIFT | Scale-Invariant Feature Transform — biến đổi đặc trưng bất biến tỉ lệ |
+| SPP / SPPF | Spatial Pyramid Pooling (Fast) — gộp kim tự tháp không gian |
 | SVM | Support Vector Machine — máy vector hỗ trợ |
+| TAL | Task-Aligned Learning — gán mẫu dương căn chỉnh nhiệm vụ |
 | YOLO | You Only Look Once — mô hình phát hiện một giai đoạn |
 | Thêm (không có trong danh mục báo cáo nhưng hay dùng) | PCA — phân tích thành phần chính · SORT — Simple Online and Realtime Tracking · RPN — mạng đề xuất vùng · ADR — Architecture Decision Record · SRS — đặc tả yêu cầu phần mềm |
