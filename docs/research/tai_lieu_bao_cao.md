@@ -14,7 +14,7 @@
 | ☑️ | Khớp nơi đăng và năm; không có DOI — ghi URL chính thức |
 | ⚠️ | Tiền ấn phẩm arXiv, chưa bình duyệt — chỉ dùng làm bối cảnh / mốc tham chiếu |
 
-## Danh mục (37)
+## Danh mục (39)
 
 | Khoá | Tài liệu | Nơi đăng | DOI / URL | TT |
 |---|---|---|---|---|
@@ -26,6 +26,8 @@
 | `tung2024vietnam` | Pham X. T., Nguyen L. T., Pham V. B. N., Vu M. H. — TSR module in Vietnam | ETASR 14(1): 12740–12744, 2024 | 10.48084/etasr.6658 | ✅ |
 | `cu2024vietnamese` | Cu T. T. A., Vuong X. C., Nguyen C. T., Vu T. T., Nguyen T. A. — Vietnamese danger & warning signs | JESTEC 19(1): 133–145, 2024 | jestec.taylors.edu.my (PDF) | ☑️ |
 | `roboflow_dataset` | merge_Real-time Viet Nam Traffic Dtctn 2 (v1), CC BY 4.0 | Roboflow Universe | xác nhận qua README của bản export | ☑️ |
+| `kaggle_vnts` | Mai Tam, Thanh Hiep Vo — Vietnam Traffic Signs (Kaggle), CC BY-SA 4.0 | Kaggle | kaggle.com/datasets/maitam/vietnamese-traffic-signs (Kaggle API) | ☑️ |
+| `secret350_repo` | Secret350 — Real-time Vietnamese Traffic Sign Detection (kho mã của tác giả bộ dữ liệu) | GitHub | github.com/Secret350/Real-time-Traffic-Signs-Detection | ☑️ |
 | `zalo2020tsd` | Zalo AI Challenge 2020 — Traffic Sign Detection | Dataset Ninja | datasetninja.com/zalo-traffic-sign | ☑️ |
 | `escalera1997road` | de la Escalera et al. — Road traffic sign detection and classification | IEEE TIE 44(6): 848–859, 1997 | 10.1109/41.649946 | ✅ |
 | `maldonado2007svm` | Maldonado-Bascón et al. — Road-sign detection and recognition based on SVMs | IEEE T-ITS 8(2): 264–278, 2007 | 10.1109/TITS.2007.895311 | ✅ |
@@ -64,7 +66,10 @@
 - Sửa câu nói quá nguồn:
   - Bỏ câu “HOG + bộ phân loại tuyến tính là phương pháp cơ sở trên GTSDB” (không đối chiếu được trong bài).
   - Bỏ câu “lời giải của nhiều đội Zalo AI 2020 dùng cắt ô” (trang dẫn không nêu); thay bằng mô tả ảnh 1622×626, biển rất nhỏ.
-  - Nguồn gốc ảnh Zalo trong bộ dữ liệu: ghi là trùng định dạng 1622×626, không khẳng định nguồn gộp.
+  - Nguồn gốc bộ dữ liệu (đính chính 04/12/2026): bản Roboflow do tác giả gộp từ Kaggle Vietnam Traffic Signs (~3 000 ảnh,
+    52 lớp) và Zalo AI 2020 (~5 000 ảnh tự gán nhãn) → 32 lớp; số liệu theo README của kho mã `secret350_repo`. Kho mã ghi
+    ~16 000 ảnh sau tăng cường; bản xuất Roboflow nhóm dùng có 5 453 ảnh (đếm trực tiếp). Ảnh 1622×626 được xem là nguồn Zalo
+    vì cùng định dạng cuộc thi.
   - Tomasi & Manduchi chỉ được trích cho ý “làm trơn mà giữ biên”, không cho ý chung về lọc Gaussian.
   - SPPF: ghi là biến thể của Ultralytics dựa trên ý tưởng SPP (bài SPP không có SPPF).
   - DFL: 16 mức là cài đặt của thư viện, không phải khuyến nghị của bài GFL.
