@@ -20,6 +20,8 @@ PAIRS = [  # (Pydantic, TypeScript)
     ("ClassInfoOut", "ClassInfo"),
     ("JobStatus", "JobStatus"),
     ("SampleOut", "Sample"),
+    ("SettingsOut", "PipelineSettings"),
+    ("InputOut", "InputFile"),
     ("CandidateOut", "Candidate"),
     ("TraditionalResponse", "TraditionalResponse"),
     ("CompareRow", "CompareRow"),

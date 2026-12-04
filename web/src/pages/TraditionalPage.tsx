@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { TraditionalResponse } from "../api/types";
 import { useLoaded } from "../api/useHealth";
 import BeforeAfter from "../components/BeforeAfter";
-import DegradeControl, { NO_DEGRADE, type DegradeValue } from "../components/DegradeControl";
 import DetectionList from "../components/DetectionList";
 import InputPicker, { type PickedInput } from "../components/InputPicker";
-import { Busy, Card, PageHead, Seg, Switch } from "../components/ui";
+import SettingsPanel from "../components/SettingsPanel";
+import { Busy, Card, PageHead, Seg } from "../components/ui";
+import { useSettings } from "../settings";
 
 const STEPS = [
   { key: "input", label: "Đầu vào", note: "Ảnh gốc (đã áp dụng mô phỏng điều kiện xấu nếu chọn)." },
@@ -21,26 +22,33 @@ const COLOR_VI: Record<string, string> = { red: "đỏ", blue: "xanh", yellow: "
 /** Demo CV truyền thống: từng bước màu + hình dạng → HOG + màu → SVM, có ảnh HOG và điểm SIFT cho từng ứng viên. */
 export default function TraditionalPage() {
   const [picked, setPicked] = useState<PickedInput | null>(null);
-  const [enhance, setEnhance] = useState(true);
-  const [degrade, setDegrade] = useState<DegradeValue>(NO_DEGRADE);
+  const { settings } = useSettings();
   const [res, setRes] = useState<TraditionalResponse | null>(null);
   const [step, setStep] = useState("annotated");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const classicLoaded = useLoaded("classic");
 
-  async function run(p = picked, e = enhance, d = degrade) {
+  async function run(p = picked) {
     if (!p) return;
+    const { enhance, degrade: d } = settings;
     setBusy(true);
     setError(null);
     try {
-      setRes(await api.traditional(p.input, { enhance: e, degrade: d.kind, level: d.kind ? d.level : null }));
+      setRes(await api.traditional(p.input, { enhance, degrade: d.kind, level: d.kind ? d.level : null }));
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setBusy(false);
     }
   }
+
+  // cấu hình dùng chung đổi -> chạy lại trên ảnh đang chọn
+  const key = JSON.stringify([settings.enhance, settings.degrade]);
+  useEffect(() => {
+    run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   const steps = STEPS.filter((s) => res?.images[s.key]);
   const cur = STEPS.find((s) => s.key === step && res?.images[s.key]) ?? steps[steps.length - 1];
@@ -64,26 +72,8 @@ export default function TraditionalPage() {
           }}
         />
       </Card>
-      <Card title="2. Tuỳ chọn">
-        <div className="controls">
-          <Switch
-            label="Tăng cường thích nghi"
-            checked={enhance}
-            onChange={(v) => {
-              setEnhance(v);
-              run(picked, v, degrade);
-            }}
-          />
-          <DegradeControl
-            value={degrade}
-            onChange={(d) => {
-              setDegrade(d);
-              run(picked, enhance, d);
-            }}
-          />
-          {busy && <Busy />}
-        </div>
-      </Card>
+      <SettingsPanel title="2. Tuỳ chọn" fields={["enhance", "degrade"]} />
+      {busy && <Busy />}
       {error && <p className="error">Lỗi: {error}</p>}
       {res && cur && (
         <>

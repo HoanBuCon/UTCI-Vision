@@ -169,3 +169,73 @@ def test_compare_yolo_vs_classic_per_box(ready, sample):
     row = body["per_box"][0]
     assert row["agree"] and row["classic_class_name"] == row["yolo_class_name"] == "Giới hạn tốc độ"
     assert row["side_px"] == 40.0
+
+
+# ---------------------------------------------------------------- cấu hình dùng chung, thư mục inputs/
+
+
+def test_settings_reflect_pipeline_config(ready):
+    s = ready.get("/api/v1/settings").json()
+    cfg = ready.app.state.pipeline_cfg
+    assert s == {
+        "enhance": cfg["enhance"]["enabled"],
+        "verifier": False,
+        "imgsz": cfg["detector"]["imgsz"],
+        "tiled": False,
+        "ocr": False,
+    }
+
+
+@pytest.fixture
+def inputs_dir(ready, tmp_path):
+    root = tmp_path / "inputs"
+    root.mkdir()
+    cv2.imwrite(str(root / "anh.jpg"), _sign_image())
+    writer = cv2.VideoWriter(str(root / "clip.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 10, (160, 120))
+    for _ in range(12):
+        writer.write(np.full((120, 160, 3), 128, np.uint8))
+    writer.release()
+    (root / "ghi_chu.txt").write_text("bo qua", encoding="utf-8")
+    ready.app.state.api_cfg["inputs_dir"] = str(root)
+    return root
+
+
+def test_inputs_list_serve_and_detect(ready, inputs_dir):
+    items = {i["name"]: i for i in ready.get("/api/v1/inputs").json()}
+    assert set(items) == {"anh.jpg", "clip.mp4"}
+    assert items["anh.jpg"]["kind"] == "image" and (items["anh.jpg"]["width"], items["anh.jpg"]["height"]) == (240, 200)
+    assert items["clip.mp4"]["kind"] == "video" and items["clip.mp4"]["duration_s"] == 1.2
+    assert ready.get("/api/v1/inputs/anh.jpg/file").headers["content-type"] == "image/jpeg"
+    assert ready.get("/api/v1/inputs/ghi_chu.txt/file").status_code == 404
+    assert ready.get("/api/v1/inputs/..%2F..%2Fpyproject.toml/file").status_code == 404
+    det = RecordingDetector()
+    ready.app.state.components.detector = det
+    r = ready.post("/api/v1/detect/image?input=anh.jpg&imgsz=960")
+    assert r.status_code == 200 and r.json()["image_size"] == [240, 200] and det.imgsz[-1] == 960
+    assert ready.post("/api/v1/detect/image?input=clip.mp4").status_code == 404  # video không phải ảnh
+
+
+def test_video_job_from_inputs_keeps_source_and_uses_settings(ready, inputs_dir):
+    det = RecordingDetector()
+    ready.app.state.components.detector = det
+    job = ready.post("/api/v1/jobs/video?input=clip.mp4&imgsz=960").json()["job_id"]
+    for _ in range(100):
+        status = ready.get(f"/api/v1/jobs/{job}").json()
+        if status["status"] in ("done", "failed"):
+            break
+        time.sleep(0.1)
+    assert status["status"] == "done", status
+    assert (inputs_dir / "clip.mp4").exists() and set(det.imgsz) == {960}
+    assert ready.post("/api/v1/jobs/video?input=anh.jpg").status_code == 404
+    assert ready.post("/api/v1/jobs/video").status_code == 400
+
+
+def test_websocket_stream_uses_settings(ready):
+    det = RecordingDetector()
+    ready.app.state.components.detector = det
+    with ready.websocket_connect("/api/v1/stream?imgsz=640&enhance=false") as ws:
+        ws.send_bytes(_jpeg())
+        ws.receive_json()
+    assert det.imgsz == [640]
+    with ready.websocket_connect("/api/v1/stream?imgsz=99") as ws:
+        assert "imgsz" in ws.receive_json()["error"]

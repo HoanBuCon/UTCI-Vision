@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ErrorBar, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../api/client";
 import type { Results } from "../api/staticTypes";
 import type { CompareResponse } from "../api/types";
 import { Legend, pctTick, Tip } from "../components/charts";
-import DegradeControl, { NO_DEGRADE, type DegradeValue } from "../components/DegradeControl";
 import InputPicker, { type PickedInput } from "../components/InputPicker";
-import { Busy, Card, Kpi, PageHead, pct, Seg, Switch, useStatic } from "../components/ui";
+import SettingsPanel from "../components/SettingsPanel";
+import { Busy, Card, Kpi, PageHead, pct, useStatic } from "../components/ui";
+import { useSettings } from "../settings";
 import { useTheme } from "../theme";
 
 const METHODS = ["YOLO11 (học sâu)", "HOG + màu + SVM", "HOG + SVM", "SIFT-BoVW + SVM"];
@@ -16,25 +17,30 @@ const MODES = ["không xử lý", "tăng cường thích nghi", "luôn gamma + C
 
 function LiveCompare() {
   const [picked, setPicked] = useState<PickedInput | null>(null);
-  const [enhance, setEnhance] = useState(true);
-  const [imgsz, setImgsz] = useState(1280);
-  const [degrade, setDegrade] = useState<DegradeValue>(NO_DEGRADE);
+  const { settings } = useSettings();
   const [res, setRes] = useState<CompareResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function run(p = picked, e = enhance, s = imgsz, d = degrade) {
+  async function run(p = picked) {
     if (!p) return;
+    const { enhance, imgsz, verifier, tiled, degrade: d } = settings;
     setBusy(true);
     setError(null);
     try {
-      setRes(await api.compare(p.input, { enhance: e, imgsz: s, degrade: d.kind, level: d.kind ? d.level : null }));
+      setRes(await api.compare(p.input, { enhance, imgsz, verifier, tiled, degrade: d.kind, level: d.kind ? d.level : null }));
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setBusy(false);
     }
   }
+  // cấu hình dùng chung đổi (ở trang này hay trang khác) -> chạy lại trên ảnh đang chọn
+  const key = JSON.stringify([settings.enhance, settings.imgsz, settings.verifier, settings.tiled, settings.degrade]);
+  useEffect(() => {
+    run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
   const agree = res?.per_box.filter((r) => r.agree).length ?? 0;
   const dlMs = res?.deep.latency_ms.total ?? 0;
   const cvMs = res?.traditional.latency_ms.total ?? 0;
@@ -51,39 +57,9 @@ function LiveCompare() {
             run(p);
           }}
         />
-        <div className="controls" style={{ marginTop: 14 }}>
-          <div className="control">
-            <span>YOLO imgsz</span>
-            <Seg
-              value={imgsz}
-              onChange={(v) => {
-                setImgsz(v);
-                run(picked, enhance, v, degrade);
-              }}
-              options={[
-                { value: 960, label: "960" },
-                { value: 1280, label: "1280" },
-              ]}
-            />
-          </div>
-          <Switch
-            label="Tăng cường thích nghi (cả hai)"
-            checked={enhance}
-            onChange={(v) => {
-              setEnhance(v);
-              run(picked, v, imgsz, degrade);
-            }}
-          />
-          <DegradeControl
-            value={degrade}
-            onChange={(d) => {
-              setDegrade(d);
-              run(picked, enhance, imgsz, d);
-            }}
-          />
-          {busy && <Busy />}
-        </div>
+        {busy && <Busy />}
       </Card>
+      <SettingsPanel fields={["imgsz", "enhance", "verifier", "tiled", "degrade"]} title="Cấu hình (học sâu: tất cả; truyền thống: tăng cường, giả lập)" />
       {error && <p className="error">Lỗi: {error}</p>}
       {res && (
         <>

@@ -1,50 +1,36 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { DetectResponse } from "../api/types";
-import { useLoaded } from "../api/useHealth";
 import BeforeAfter from "../components/BeforeAfter";
 import BoxOverlay from "../components/BoxOverlay";
-import DegradeControl, { degradeLabel, NO_DEGRADE, type DegradeValue } from "../components/DegradeControl";
 import DetectionList from "../components/DetectionList";
 import Icon from "../components/Icon";
 import InputPicker, { type PickedInput } from "../components/InputPicker";
 import Latency from "../components/Latency";
-import { Busy, Card, download, PageHead, Seg, Switch } from "../components/ui";
-
-interface Opts {
-  enhance: boolean;
-  verifier: boolean;
-  imgsz: number;
-  tiled: boolean;
-  degrade: DegradeValue;
-}
-const DEFAULT: Opts = { enhance: true, verifier: false, imgsz: 1280, tiled: false, degrade: NO_DEGRADE };
+import SettingsPanel from "../components/SettingsPanel";
+import { Busy, Card, download, PageHead } from "../components/ui";
+import { pipelineParams, settingsLabel, useSettings, type DemoSettings } from "../settings";
 
 interface HistoryRow {
   input: string;
-  opts: Opts;
+  opts: DemoSettings;
   n: number;
   small: number;
   ms: number;
 }
 
-function optsLabel(o: Opts): string {
-  return [`${o.imgsz}px`, o.tiled && "cắt ô", o.enhance ? "tăng cường" : "không tăng cường", o.verifier && "xác minh", degradeLabel(o.degrade)].filter(Boolean).join(" · ");
-}
-
 /** Demo hệ thống học sâu: ảnh mẫu / upload, bật tắt từng khâu (ablation trực tiếp), mô phỏng điều kiện xấu, lịch sử chạy. */
 export default function DlDemoPage() {
   const [picked, setPicked] = useState<PickedInput | null>(null);
-  const [opts, setOpts] = useState<Opts>(DEFAULT);
   const [res, setRes] = useState<DetectResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryRow[]>([]);
-  const verifierLoaded = useLoaded("verifier");
+  const { settings: opts } = useSettings();
   const seq = useRef(0);
 
-  async function run(p: PickedInput | null = picked, o: Opts = opts) {
+  async function run(p: PickedInput | null = picked, o: DemoSettings = opts) {
     if (!p) return;
     const id = ++seq.current;
     setBusy(true);
@@ -54,10 +40,7 @@ export default function DlDemoPage() {
         annotate: true,
         debug: true,
         returnInput: true,
-        enhance: o.enhance,
-        verifier: o.verifier,
-        imgsz: o.imgsz,
-        tiled: o.tiled,
+        ...pipelineParams(o),
         degrade: o.degrade.kind,
         level: o.degrade.kind ? o.degrade.level : null,
       });
@@ -85,7 +68,6 @@ export default function DlDemoPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opts]);
 
-  const set = (patch: Partial<Opts>) => setOpts((o) => ({ ...o, ...patch }));
   const dbg = (res?.debug ?? {}) as { ops?: string[]; images?: Record<string, string> };
   const enhanced = dbg.images?.enhanced;
 
@@ -106,37 +88,13 @@ export default function DlDemoPage() {
           }}
         />
       </Card>
-      <Card title="2. Cấu hình pipeline" note="Mặc định = cấu hình đã chọn sau thí nghiệm: 1280 px, tăng cường thích nghi bật, bộ xác minh tắt (E2: tăng precision nhưng giảm recall biển nhỏ).">
-        <div className="controls">
-          <div className="control">
-            <span>Kích thước suy luận</span>
-            <Seg value={opts.imgsz} onChange={(v) => set({ imgsz: v })} options={[{ value: 960, label: "960" }, { value: 1280, label: "1280" }, { value: 1600, label: "1600" }]} />
-          </div>
-          <div className="control">
-            <span>Khâu</span>
-            <div className="row-flex">
-              <Switch label="Tăng cường thích nghi" checked={opts.enhance} onChange={(v) => set({ enhance: v })} />
-              <Switch
-                label="Bộ xác minh"
-                checked={opts.verifier}
-                disabled={verifierLoaded === false}
-                title={verifierLoaded === false ? "Chưa có trọng số bộ xác minh" : "LightGBM trên đặc trưng ngữ cảnh YOLO + màu + hình học"}
-                onChange={(v) => set({ verifier: v })}
-              />
-              <Switch label="Cắt ô (tiling)" checked={opts.tiled} title="Chạy YOLO trên các ô 640 px chồng lấn — tăng recall biển nhỏ, giảm precision, chậm hơn (T3)" onChange={(v) => set({ tiled: v })} />
-            </div>
-          </div>
-          <DegradeControl value={opts.degrade} onChange={(d) => set({ degrade: d })} />
-          <div className="row-flex">
-            <button className="btn-primary" disabled={!picked || busy} onClick={() => run()}>
-              <Icon name="play" size={16} /> Chạy lại
-            </button>
-            <button onClick={() => setOpts(DEFAULT)} disabled={busy}>
-              Mặc định
-            </button>
-          </div>
-        </div>
-      </Card>
+      <SettingsPanel title="2. Cấu hình pipeline" />
+      <div className="row-flex" style={{ margin: "-6px 0 16px" }}>
+        <button className="btn-primary" disabled={!picked || busy} onClick={() => run()}>
+          <Icon name="play" size={16} /> Chạy lại
+        </button>
+        <span className="small muted">{settingsLabel(opts)}</span>
+      </div>
 
       {error && <p className="error">Lỗi: {error}</p>}
       {!picked && <div className="empty card">Chọn một ảnh mẫu hoặc tải ảnh lên để bắt đầu.</div>}
@@ -199,7 +157,7 @@ export default function DlDemoPage() {
                 {history.map((h, i) => (
                   <tr key={i} className={i === 0 ? "hl" : ""}>
                     <td>{h.input}</td>
-                    <td>{optsLabel(h.opts)}</td>
+                    <td>{settingsLabel(h.opts)}</td>
                     <td className="num">{h.n}</td>
                     <td className="num">{h.small}</td>
                     <td className="num">{h.ms.toFixed(0)}</td>

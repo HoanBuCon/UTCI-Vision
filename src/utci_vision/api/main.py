@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
         app.state.components = load_components(app.state.pipeline_cfg)
     app.state.jobs = JobManager(
         resolve(app.state.api_cfg["outputs_dir"]),
-        lambda: Recognizer(app.state.pipeline_cfg, app.state.components, video=True),
+        lambda cfg=None: Recognizer(cfg or app.state.pipeline_cfg, app.state.components, video=True),
         app.state.api_cfg["limits"]["video_max_seconds"],
     )
     yield

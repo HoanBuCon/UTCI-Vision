@@ -1,4 +1,4 @@
-import type { ClassInfo, CompareResponse, DetectResponse, HealthResponse, JobStatus, Sample, TraditionalResponse } from "./types";
+import type { ClassInfo, CompareResponse, DetectResponse, HealthResponse, InputFile, JobStatus, PipelineSettings, Sample, TraditionalResponse } from "./types";
 
 const BASE = "/api/v1";
 
@@ -15,8 +15,18 @@ async function json<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** Ảnh đầu vào: file người dùng chọn hoặc id ảnh mẫu trên máy chủ. */
-export type ImageInput = { file: File } | { sample: string };
+/** Ảnh đầu vào: file người dùng chọn, id ảnh mẫu, hoặc tên ảnh trong thư mục inputs/ trên máy chủ. */
+export type ImageInput = { file: File } | { sample: string } | { input: string };
+
+/** Video đầu vào: file tải lên hoặc tên video trong inputs/. */
+export type VideoInput = { file: File } | { input: string };
+
+/** Tham số pipeline gửi kèm mọi request (ảnh, so sánh, job video, realtime) — cùng một nguồn. */
+export type PipelineParams = Partial<PipelineSettings>;
+
+function pipelineQuery(p: PipelineParams = {}): Record<string, boolean | number | undefined> {
+  return { enhance: p.enhance, verifier: p.verifier, imgsz: p.imgsz, tiled: p.tiled, ocr: p.ocr };
+}
 
 export type Degrade = "dark" | "noise" | "blur" | null;
 
@@ -28,6 +38,7 @@ export interface DetectOptions {
   verifier?: boolean | null;
   imgsz?: number | null;
   tiled?: boolean;
+  ocr?: boolean | null;
   degrade?: Degrade;
   level?: number | null;
 }
@@ -37,6 +48,7 @@ function buildRequest(input: ImageInput, params: Record<string, string | number 
   for (const [k, v] of Object.entries(params)) if (v !== null && v !== undefined && v !== "") q.set(k, String(v));
   const body = new FormData();
   if ("sample" in input) q.set("sample", input.sample);
+  else if ("input" in input) q.set("input", input.input);
   else body.append("file", input.file);
   return { query: q.toString(), body };
 }
@@ -46,6 +58,9 @@ export const api = {
   classes: () => fetch(`${BASE}/classes`).then((r) => json<ClassInfo[]>(r)),
   samples: () => fetch(`${BASE}/samples`).then((r) => json<Sample[]>(r)),
   sampleImageUrl: (id: string) => `${BASE}/samples/${id}/image`,
+  settings: () => fetch(`${BASE}/settings`).then((r) => json<PipelineSettings>(r)),
+  inputs: () => fetch(`${BASE}/inputs`).then((r) => json<InputFile[]>(r)),
+  inputFileUrl: (name: string) => `${BASE}/inputs/${encodeURIComponent(name)}/file`,
 
   /** Nhận diện bằng hệ thống học sâu (pipeline đầy đủ), có thể ghi đè cấu hình (ablation trực tiếp). */
   detect: (input: ImageInput, o: DetectOptions = {}) => {
@@ -57,6 +72,7 @@ export const api = {
       verifier: o.verifier,
       imgsz: o.imgsz,
       tiled: o.tiled,
+      ocr: o.ocr,
       degrade: o.degrade,
       level: o.level,
     });
@@ -70,20 +86,23 @@ export const api = {
     return fetch(`${BASE}/traditional/analyze?${query}`, { method: "POST", body }).then((r) => json<TraditionalResponse>(r));
   },
 
-  compare: (input: ImageInput, o: { enhance?: boolean; imgsz?: number | null; degrade?: Degrade; level?: number | null } = {}) => {
-    const { query, body } = buildRequest(input, { enhance: o.enhance ?? true, imgsz: o.imgsz, degrade: o.degrade, level: o.level });
+  compare: (input: ImageInput, o: PipelineParams & { degrade?: Degrade; level?: number | null } = {}) => {
+    const { query, body } = buildRequest(input, { enhance: o.enhance ?? true, imgsz: o.imgsz, verifier: o.verifier, tiled: o.tiled, degrade: o.degrade, level: o.level });
     return fetch(`${BASE}/compare?${query}`, { method: "POST", body }).then((r) => json<CompareResponse>(r));
   },
 
-  createVideoJob: (file: File) => {
-    const body = new FormData();
-    body.append("file", file);
-    return fetch(`${BASE}/jobs/video`, { method: "POST", body }).then((r) => json<{ job_id: string }>(r));
+  createVideoJob: (input: VideoInput, p: PipelineParams = {}) => {
+    const { query, body } = buildRequest(input, pipelineQuery(p));
+    return fetch(`${BASE}/jobs/video?${query}`, { method: "POST", body }).then((r) => json<{ job_id: string }>(r));
   },
   jobStatus: (jobId: string) => fetch(`${BASE}/jobs/${jobId}`).then((r) => json<JobStatus>(r)),
 
-  /** WebSocket webcam: gửi JPEG (Blob), nhận DetectResponse. Gửi frame tiếp theo chỉ sau khi nhận kết quả (back-pressure). */
-  streamUrl: () => `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${BASE}/stream`,
+  /** WebSocket realtime (webcam / video): gửi JPEG (Blob), nhận DetectResponse. Gửi frame tiếp theo chỉ sau khi nhận kết quả (back-pressure). */
+  streamUrl: (p: PipelineParams = {}) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(pipelineQuery(p))) if (v !== undefined) q.set(k, String(v));
+    return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${BASE}/stream${q.size ? `?${q}` : ""}`;
+  },
 };
 
 /** Dữ liệu tĩnh (scripts/export_web_data.py -> web/public/data). */

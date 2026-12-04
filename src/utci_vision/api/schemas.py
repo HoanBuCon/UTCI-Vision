@@ -92,6 +92,28 @@ class SampleOut(BaseModel):
     size: str
 
 
+class SettingsOut(BaseModel):
+    """Cấu hình pipeline mặc định (configs/pipeline.yaml) — nguồn duy nhất cho mọi trang demo trên web."""
+
+    enhance: bool
+    verifier: bool
+    imgsz: int
+    tiled: bool
+    ocr: bool
+
+
+class InputOut(BaseModel):
+    """Một tệp đặt sẵn trong thư mục inputs/ (configs/api.yaml: inputs_dir) — dùng thay cho tải lên."""
+
+    name: str
+    kind: Literal["image", "video"]
+    size_mb: float
+    width: int | None = None
+    height: int | None = None
+    fps: float | None = None
+    duration_s: float | None = None
+
+
 class CandidateOut(BaseModel):
     """Vùng ứng viên của pipeline CV truyền thống (màu + hình dạng) và kết quả HOG + màu + SVM."""
 
