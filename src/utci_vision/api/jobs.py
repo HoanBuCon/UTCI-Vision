@@ -31,10 +31,17 @@ def open_writer(stem: Path, fps: float, size: tuple[int, int]) -> tuple[cv2.Vide
 class JobManager:
     """Lưu trạng thái job trong bộ nhớ; video kết quả ở outputs/<job_id>.<mp4|webm>; dọn file quá outputs_ttl_hours.
 
-    `make_recognizer()` trả một pipeline.Recognizer(video=True) mới cho mỗi job (mô hình dùng chung).
+    `make_recognizer(cfg)` trả một pipeline.Recognizer(video=True) mới cho mỗi job (mô hình dùng chung); cfg là
+    cấu hình của job (None = mặc định). Video tải lên bị xoá sau khi xử lý; video trong inputs/ thì giữ nguyên.
     """
 
-    def __init__(self, outputs_dir: Path, make_recognizer: Callable[[], Any], max_seconds: float, max_workers: int = 1):
+    def __init__(
+        self,
+        outputs_dir: Path,
+        make_recognizer: Callable[[dict[str, Any] | None], Any],
+        max_seconds: float,
+        max_workers: int = 1,
+    ):
         self.outputs_dir = outputs_dir
         self.outputs_dir.mkdir(parents=True, exist_ok=True)
         self.make_recognizer, self.max_seconds = make_recognizer, max_seconds
@@ -43,10 +50,10 @@ class JobManager:
         self._lock = threading.Lock()
         self._pool = ThreadPoolExecutor(max_workers)
 
-    def submit(self, video_path: Path) -> str:
+    def submit(self, video_path: Path, cfg: dict[str, Any] | None = None, delete_source: bool = True) -> str:
         job_id = uuid.uuid4().hex[:12]
         self.jobs[job_id] = JobStatus(job_id=job_id, status="queued")
-        self._pool.submit(self._run, job_id, video_path)
+        self._pool.submit(self._run, job_id, video_path, cfg, delete_source)
         return job_id
 
     def status(self, job_id: str) -> JobStatus | None:
@@ -59,7 +66,9 @@ class JobManager:
         with self._lock:
             self.jobs[job_id] = self.jobs[job_id].model_copy(update=kw)
 
-    def _run(self, job_id: str, video_path: Path) -> None:
+    def _run(
+        self, job_id: str, video_path: Path, cfg: dict[str, Any] | None = None, delete_source: bool = True
+    ) -> None:
         from ..config import load_classes
         from ..visualize import draw
 
@@ -74,7 +83,7 @@ class JobManager:
                 raise ValueError(f"Video dài {total / fps:.0f} s, vượt giới hạn {self.max_seconds:.0f} s")
             w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
             writer, out_path = open_writer(self.outputs_dir / job_id, fps, (w, h))
-            rec = self.make_recognizer()
+            rec = self.make_recognizer(cfg)
             classes = load_classes()
             seen: dict[int, dict[str, Any]] = {}
             self._update(job_id, status="running")
@@ -113,7 +122,8 @@ class JobManager:
             cap.release()
             if rec is not None:
                 rec.close()
-            video_path.unlink(missing_ok=True)
+            if delete_source:
+                video_path.unlink(missing_ok=True)
 
     def cleanup(self, ttl_hours: int) -> int:
         """Xoá file kết quả cũ hơn ttl; trả số file đã xoá."""

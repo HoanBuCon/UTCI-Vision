@@ -402,6 +402,12 @@ make dev-web        # chỉ giao diện (http://localhost:15173)
 make dev-status     # kiểm tra cổng
 ```
 
+Dữ liệu demo đặt sẵn: chép ảnh (JPG/PNG) và video (MP4…) vào thư mục `inputs/` (không commit). Các trang demo tự liệt kê
+và chọn sẵn tệp đầu tiên, không cần tải lên; trang Video có hai chế độ: **Thời gian thực** (phát trên trình duyệt, nhận diện
+song song, bỏ qua frame khi máy chậm) và **Xuất video kết quả** (job nền, xử lý mọi frame). Cấu hình pipeline (kích thước
+suy luận, tăng cường, bộ xác minh, cắt ô, OCR, giả lập điều kiện xấu) dùng chung cho mọi trang, mặc định lấy từ
+`configs/pipeline.yaml` và được nhớ trong trình duyệt (nút "Mặc định" để quay về cấu hình máy chủ).
+
 Demo bằng Docker (trọng số đặt ở `models/current/`, mount vào container):
 
 ```bash

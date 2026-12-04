@@ -5,13 +5,15 @@ from __future__ import annotations
 import asyncio
 import base64
 import copy
+import mimetypes
 import time
 import uuid
+from pathlib import Path
 from typing import Annotated, Any
 
 import cv2
 import numpy as np
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, FastAPI, File, HTTPException, Query, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 
@@ -28,10 +30,12 @@ from .schemas import (
     DetectionOut,
     DetectResponse,
     HealthResponse,
+    InputOut,
     JobCreated,
     JobStatus,
     ModelStatus,
     SampleOut,
+    SettingsOut,
     SignTextOut,
     SignValueOut,
     TraditionalResponse,
@@ -39,7 +43,9 @@ from .schemas import (
 
 router = APIRouter()
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/bmp", "image/webp"}
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
+InputName = Annotated[str | None, Query(alias="input", description="tên tệp trong thư mục inputs/")]
 
 
 def _b64_jpeg(img: np.ndarray, quality: int = 85) -> str:
@@ -112,6 +118,19 @@ def classes() -> list[ClassInfoOut]:
     return [ClassInfoOut(**vars(c), superclass_vi=supers[c.superclass]["name_vi"]) for c in load_classes()]
 
 
+@router.get("/settings", response_model=SettingsOut)
+def settings(request: Request) -> SettingsOut:
+    """Cấu hình mặc định của pipeline — web dùng làm giá trị khởi đầu chung cho mọi trang demo."""
+    cfg = request.app.state.pipeline_cfg
+    return SettingsOut(
+        enhance=bool(cfg["enhance"]["enabled"]),
+        verifier=bool(cfg["verifier"]["enabled"]),
+        imgsz=int(cfg["detector"]["imgsz"]),
+        tiled=bool(cfg["detector"].get("tiled", False)),
+        ocr=bool(cfg["ocr"]["enabled"]),
+    )
+
+
 def _require_detector(request: Request) -> None:
     if request.app.state.components.detector is None:
         raise HTTPException(
@@ -146,6 +165,65 @@ def sample_image(sample_id: str) -> FileResponse:
     return FileResponse(s["path"], media_type="image/jpeg")
 
 
+def _input_files(app: FastAPI) -> dict[str, Path]:
+    """Ảnh / video đặt sẵn trong inputs/ (chỉ tầng đầu, theo tên). Tên ngoài danh sách này không được đọc."""
+    root = resolve(app.state.api_cfg.get("inputs_dir", "inputs"))
+    if not root.is_dir():
+        return {}
+    exts = IMAGE_EXTS | VIDEO_EXTS
+    return {
+        p.name: p
+        for p in sorted(root.iterdir(), key=lambda p: p.name.lower())
+        if p.is_file() and p.suffix.lower() in exts
+    }
+
+
+def _kind(path: Path) -> str:
+    return "video" if path.suffix.lower() in VIDEO_EXTS else "image"
+
+
+def _input_path(app: FastAPI, name: str, kind: str) -> Path:
+    path = _input_files(app).get(name)
+    if path is None or _kind(path) != kind:
+        raise HTTPException(404, f"Không có {'video' if kind == 'video' else 'ảnh'} '{name}' trong thư mục inputs/")
+    return path
+
+
+def _describe(path: Path) -> InputOut:
+    out = InputOut(name=path.name, kind=_kind(path), size_mb=round(path.stat().st_size / 2**20, 2))  # type: ignore[arg-type]
+    if out.kind == "video":
+        cap = cv2.VideoCapture(str(path))
+        if cap.isOpened():
+            fps, n = cap.get(cv2.CAP_PROP_FPS), cap.get(cv2.CAP_PROP_FRAME_COUNT)
+            out.width, out.height = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+            out.fps = round(fps, 2) if fps else None
+            out.duration_s = round(n / fps, 1) if fps and n else None
+        cap.release()
+    else:
+        from PIL import Image
+
+        try:
+            with Image.open(path) as im:
+                out.width, out.height = im.size
+        except OSError:
+            pass
+    return out
+
+
+@router.get("/inputs", response_model=list[InputOut])
+def inputs(request: Request) -> list[InputOut]:
+    """Ảnh và video trong thư mục inputs/ — trang demo tự lấy, không cần tải lên."""
+    return [_describe(p) for p in _input_files(request.app).values()]
+
+
+@router.get("/inputs/{name}/file")
+def input_file(request: Request, name: str) -> FileResponse:
+    path = _input_files(request.app).get(name)
+    if path is None:
+        raise HTTPException(404, f"Không có tệp '{name}' trong thư mục inputs/")
+    return FileResponse(path, media_type=mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+
+
 def _degrade(image: np.ndarray, degrade: str | None, level: float | None) -> np.ndarray:
     """Mô phỏng điều kiện xấu (trang Demo): dark = gamma (mặc định 2.5), noise = sigma (15), blur = kích thước nhân (9)."""
     from ..evaluation.experiments import darken, gaussian_noise, motion_blur
@@ -162,7 +240,14 @@ def _degrade(image: np.ndarray, degrade: str | None, level: float | None) -> np.
     raise HTTPException(400, f"degrade phải là dark | noise | blur, nhận '{degrade}'")
 
 
-async def _load_input(request: Request, file: UploadFile | None, sample: str | None) -> np.ndarray:
+async def _load_input(
+    request: Request, file: UploadFile | None, sample: str | None, input_name: str | None = None
+) -> np.ndarray:
+    if input_name:
+        image = cv2.imread(str(_input_path(request.app, input_name, "image")))
+        if image is None:
+            raise HTTPException(400, f"Không đọc được ảnh '{input_name}'")
+        return image
     if sample:
         s = _samples().get(sample)
         if s is None or not s["path"].exists():
@@ -183,23 +268,30 @@ async def _load_input(request: Request, file: UploadFile | None, sample: str | N
 
 
 def _pipeline_cfg(
-    request: Request, enhance: bool | None, verifier: bool | None, imgsz: int | None, tiled: bool, ocr: bool = True
+    app: FastAPI,
+    enhance: bool | None,
+    verifier: bool | None,
+    imgsz: int | None,
+    tiled: bool | None,
+    ocr: bool | None = None,
 ) -> dict[str, Any]:
-    """Cấu hình pipeline cho một request — ablation trực tiếp trên web (bật/tắt từng khâu)."""
-    cfg = copy.deepcopy(request.app.state.pipeline_cfg)
+    """Cấu hình pipeline cho một request / phiên: configs/pipeline.yaml + ghi đè từ web (None = giữ mặc định).
+    Dùng chung cho ảnh, so sánh, job video và luồng realtime — cùng một bộ tham số ở mọi trang demo."""
+    cfg = copy.deepcopy(app.state.pipeline_cfg)
     if enhance is not None:
         cfg["quality"]["enabled"] = cfg["enhance"]["enabled"] = enhance
     if verifier is not None:
-        if verifier and request.app.state.components.verifier is None:
+        if verifier and app.state.components.verifier is None:
             raise HTTPException(409, "Bộ xác minh chưa có trọng số (scripts/fit_verifier.py)")
         cfg["verifier"]["enabled"] = verifier
     if imgsz is not None:
         if not 320 <= imgsz <= 1920:
             raise HTTPException(400, "imgsz phải trong khoảng 320–1920")
         cfg["detector"]["imgsz"] = imgsz
-    cfg["detector"]["tiled"] = tiled
-    if not ocr:
-        cfg["ocr"]["enabled"] = False
+    if tiled is not None:
+        cfg["detector"]["tiled"] = tiled
+    if ocr is not None:
+        cfg["ocr"]["enabled"] = ocr
     return cfg
 
 
@@ -208,20 +300,22 @@ async def detect_image(
     request: Request,
     file: Annotated[UploadFile | None, File()] = None,
     sample: str | None = None,
+    input_name: InputName = None,
     annotate: bool = True,
     debug: bool = False,
     return_input: bool = False,
     enhance: bool | None = None,
     verifier: bool | None = None,
     imgsz: int | None = None,
-    tiled: bool = False,
+    tiled: bool | None = None,
+    ocr: bool | None = None,
     degrade: str | None = None,
     level: float | None = None,
 ) -> DetectResponse:
-    """Ảnh upload hoặc ảnh mẫu -> (làm xấu) -> Recognizer(video=False) với cấu hình ghi đè -> DetectResponse."""
+    """Ảnh upload / ảnh mẫu / ảnh trong inputs/ -> (làm xấu) -> Recognizer(video=False) với cấu hình ghi đè."""
     _require_detector(request)
-    image = _degrade(await _load_input(request, file, sample), degrade, level)
-    cfg = _pipeline_cfg(request, enhance, verifier, imgsz, tiled)
+    image = _degrade(await _load_input(request, file, sample, input_name), degrade, level)
+    cfg = _pipeline_cfg(request.app, enhance, verifier, imgsz, tiled, ocr)
     rec = Recognizer(cfg, request.app.state.components, video=False)
     result = await run_in_threadpool(rec.process, image, debug)
     resp = await run_in_threadpool(to_response, image, result, annotate, debug)
@@ -295,6 +389,7 @@ async def traditional_analyze(
     request: Request,
     file: Annotated[UploadFile | None, File()] = None,
     sample: str | None = None,
+    input_name: InputName = None,
     enhance: bool = True,
     degrade: str | None = None,
     level: float | None = None,
@@ -304,7 +399,7 @@ async def traditional_analyze(
     from ..visualize import draw
 
     _require_classic(request)
-    image = _degrade(await _load_input(request, file, sample), degrade, level)
+    image = _degrade(await _load_input(request, file, sample, input_name), degrade, level)
     r = await run_in_threadpool(_traditional, image, request.app.state.components, enhance, True)
     images = {
         "input": _b64_jpeg(image),
@@ -325,12 +420,14 @@ async def traditional_analyze(
     )
 
 
-def _compare(image: np.ndarray, request: Request, enhance: bool, imgsz: int | None) -> CompareResponse:
+def _compare(
+    image: np.ndarray, request: Request, enhance: bool, imgsz: int | None, verifier: bool | None, tiled: bool | None
+) -> CompareResponse:
     from .. import traditional as tr
     from ..visualize import draw
 
     comps = request.app.state.components
-    cfg = _pipeline_cfg(request, enhance, None, imgsz, False, ocr=False)
+    cfg = _pipeline_cfg(request.app, enhance, verifier, imgsz, tiled, ocr=False)
     deep = Recognizer(cfg, comps, video=False).process(image)
     trad = _traditional(image, comps, enhance, False)
     classes, background = load_classes(), len(load_classes())
@@ -377,8 +474,11 @@ async def compare(
     request: Request,
     file: Annotated[UploadFile | None, File()] = None,
     sample: str | None = None,
+    input_name: InputName = None,
     enhance: bool = True,
     imgsz: int | None = None,
+    verifier: bool | None = None,
+    tiled: bool | None = None,
     degrade: str | None = None,
     level: float | None = None,
 ) -> CompareResponse:
@@ -386,15 +486,31 @@ async def compare(
     so sánh phân loại trên từng biển YOLO tìm thấy (YOLO vs HOG + màu + SVM)."""
     _require_detector(request)
     _require_classic(request)
-    image = _degrade(await _load_input(request, file, sample), degrade, level)
-    return await run_in_threadpool(_compare, image, request, enhance, imgsz)
+    image = _degrade(await _load_input(request, file, sample, input_name), degrade, level)
+    return await run_in_threadpool(_compare, image, request, enhance, imgsz, verifier, tiled)
 
 
 @router.post("/jobs/video", response_model=JobCreated)
-async def create_video_job(request: Request, file: Annotated[UploadFile, File()]) -> JobCreated:
-    """Lưu video vào outputs/, giao jobs.JobManager xử lý nền."""
+async def create_video_job(
+    request: Request,
+    file: Annotated[UploadFile | None, File()] = None,
+    input_name: InputName = None,
+    enhance: bool | None = None,
+    verifier: bool | None = None,
+    imgsz: int | None = None,
+    tiled: bool | None = None,
+    ocr: bool | None = None,
+) -> JobCreated:
+    """Video tải lên (lưu tạm vào outputs/) hoặc video trong inputs/ (đọc tại chỗ, không xoá) -> job nền,
+    cùng bộ cấu hình với trang ảnh."""
     _require_detector(request)
     jobs = request.app.state.jobs
+    cfg = _pipeline_cfg(request.app, enhance, verifier, imgsz, tiled, ocr)
+    jobs.cleanup(request.app.state.api_cfg["outputs_ttl_hours"])
+    if input_name:
+        return JobCreated(job_id=jobs.submit(_input_path(request.app, input_name, "video"), cfg, delete_source=False))
+    if file is None:
+        raise HTTPException(400, "Cần gửi file video hoặc tham số input (tên video trong inputs/)")
     ext = "." + (file.filename or "video.mp4").rsplit(".", 1)[-1].lower()
     if ext not in VIDEO_EXTS:
         raise HTTPException(415, f"Định dạng {ext} không hỗ trợ — dùng {', '.join(sorted(VIDEO_EXTS))}")
@@ -409,8 +525,7 @@ async def create_video_job(request: Request, file: Annotated[UploadFile, File()]
                 path.unlink(missing_ok=True)
                 raise HTTPException(413, f"Video vượt {limit // 1024 // 1024} MB")
             f.write(chunk)
-    jobs.cleanup(request.app.state.api_cfg["outputs_ttl_hours"])
-    return JobCreated(job_id=jobs.submit(path))
+    return JobCreated(job_id=jobs.submit(path, cfg))
 
 
 @router.get("/jobs/{job_id}", response_model=JobStatus)
@@ -431,16 +546,30 @@ async def get_job_video(request: Request, job_id: str, download: bool = False) -
 
 
 @router.websocket("/stream")
-async def stream(websocket: WebSocket) -> None:
-    """Webcam: client gửi JPEG (bytes) -> server trả DetectResponse (JSON). Back-pressure: client chỉ gửi frame
-    tiếp theo khi nhận xong kết quả. Mỗi kết nối một Recognizer(video=True), dùng chung mô hình đã nạp."""
+async def stream(
+    websocket: WebSocket,
+    enhance: bool | None = None,
+    verifier: bool | None = None,
+    imgsz: int | None = None,
+    tiled: bool | None = None,
+    ocr: bool | None = None,
+) -> None:
+    """Realtime (webcam hoặc video phát trên trình duyệt): client gửi JPEG (bytes) -> server trả DetectResponse
+    (JSON). Back-pressure: client chỉ gửi frame tiếp theo khi nhận xong kết quả. Mỗi kết nối một
+    Recognizer(video=True) với cấu hình ghi đè qua query (giống trang ảnh), dùng chung mô hình đã nạp."""
     await websocket.accept()
     app = websocket.app
     if app.state.components.detector is None:
         await websocket.send_json({"error": f"Chưa nạp được mô hình: {app.state.components.status.get('detector')}"})
         await websocket.close()
         return
-    rec = Recognizer(app.state.pipeline_cfg, app.state.components, video=True)
+    try:
+        cfg = _pipeline_cfg(app, enhance, verifier, imgsz, tiled, ocr)
+    except HTTPException as exc:
+        await websocket.send_json({"error": exc.detail})
+        await websocket.close()
+        return
+    rec = Recognizer(cfg, app.state.components, video=True)
     max_w = app.state.api_cfg["stream"]["max_width"]
     try:
         while True:

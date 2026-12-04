@@ -81,6 +81,26 @@ export interface Sample {
   size: string;
 }
 
+/** Cấu hình pipeline mặc định (GET /settings, từ configs/pipeline.yaml). */
+export interface PipelineSettings {
+  enhance: boolean;
+  verifier: boolean;
+  imgsz: number;
+  tiled: boolean;
+  ocr: boolean;
+}
+
+/** Tệp đặt sẵn trong thư mục inputs/ (GET /inputs). */
+export interface InputFile {
+  name: string;
+  kind: "image" | "video";
+  size_mb: number;
+  width?: number | null;
+  height?: number | null;
+  fps?: number | null;
+  duration_s?: number | null;
+}
+
 export interface Candidate {
   bbox: BBox;
   color: string;

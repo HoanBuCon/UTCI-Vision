@@ -434,6 +434,17 @@ progress { width: 70%; }
 .webcam video, .webcam canvas { width: 100%; display: block; border-radius: 8px; }
 .webcam canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
 .seen { list-style: none; padding: 0; display: grid; gap: 6px; }
+/* realtime (webcam / video trong inputs/): hiển thị đúng frame đã nhận diện, <video> nguồn ẩn */
+.realtime { position: relative; min-width: 0; }
+.realtime canvas { width: 100%; display: block; border-radius: 8px; background: #000; }
+.realtime canvas:not([width]) { aspect-ratio: 16 / 9; }
+.realtime .empty { position: absolute; inset: 0; display: grid; place-items: center; color: #cbd5e1; font-size: 14px; pointer-events: none; }
+.rt-src { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.video-list { display: grid; gap: 6px; }
+.video-item { display: flex; align-items: center; gap: 10px; text-align: left; height: auto; padding: 8px 12px; }
+.video-item .name { font-weight: 600; overflow-wrap: anywhere; }
+.video-item .muted { margin-left: auto; white-space: nowrap; }
+.video-item.on { border-color: var(--accent); background: var(--accent-weak); }
 .stages { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
 .stages > li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
