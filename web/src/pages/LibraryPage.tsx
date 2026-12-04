@@ -24,6 +24,7 @@ export default function LibraryPage() {
     <section>
       <h1>Thư viện biển báo ({classes.length} lớp)</h1>
       <input className="search" placeholder="Tìm theo tên hoặc mã QCVN…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <p className="small muted">Ảnh minh hoạ là biển thật cắt từ bộ dữ liệu (Roboflow, CC BY 4.0), mỗi lớp một ảnh đúng nhãn.</p>
       {groups.map((g) => (
         <div key={g.key}>
           <h2 className={`tag-${g.key}`}>
@@ -32,12 +33,17 @@ export default function LibraryPage() {
           <ul className="library">
             {g.items.map((c) => (
               <li key={c.id}>
-                <strong>{c.name_vi}</strong>
-                {c.qcvn && <span className="muted small"> · {c.qcvn}</span>}
-                {c.meaning ? <p className="small">{c.meaning}</p> : null}
-                <p className="small muted">
-                  {[c.has_value && `đọc giá trị (${c.value_unit})`, c.has_text && "có chữ"].filter(Boolean).join(" · ")}
-                </p>
+                <div className="sign-img">
+                  <img src={`${import.meta.env.BASE_URL}library/${c.id}.jpg`} alt={c.name_vi} loading="lazy" />
+                </div>
+                <div className="sign-body">
+                  <strong>{c.name_vi}</strong>
+                  {c.qcvn && <span className="muted small"> · {c.qcvn}</span>}
+                  {c.meaning ? <p className="small">{c.meaning}</p> : null}
+                  <p className="small muted">
+                    {[c.has_value && `đọc giá trị (${c.value_unit})`, c.has_text && "có chữ"].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>

@@ -159,7 +159,7 @@ hình minh hoạ và video demo.
 - Giao diện: [`web/src/App.tsx`](web/src/App.tsx), [`web/src/main.tsx`](web/src/main.tsx), [`web/src/layout/`](web/src/layout/AppShell.tsx), [`web/src/components/`](web/src/components/ui.tsx), [`web/src/styles.css`](web/src/styles.css), [`web/src/theme.tsx`](web/src/theme.tsx)
 - Cấu hình demo, thời gian thực: [`web/src/settings.tsx`](web/src/settings.tsx), [`SettingsPanel`](web/src/components/SettingsPanel.tsx), [`InputPicker`](web/src/components/InputPicker.tsx) (tab `inputs/`), [`useRealtime`](web/src/components/useRealtime.ts), [`SeenList`](web/src/components/SeenList.tsx)
 - Trang: [`DlDemoPage`](web/src/pages/DlDemoPage.tsx), [`TraditionalPage`](web/src/pages/TraditionalPage.tsx), [`ComparePage`](web/src/pages/ComparePage.tsx), [`PipelinePage`](web/src/pages/PipelinePage.tsx), [`VideoPage`](web/src/pages/VideoPage.tsx), [`WebcamPage`](web/src/pages/WebcamPage.tsx), [`ResultsPage`](web/src/pages/ResultsPage.tsx), [`DashboardPage`](web/src/pages/DashboardPage.tsx), [`AboutPage`](web/src/pages/AboutPage.tsx)
-- Số liệu tĩnh cho web: [`scripts/export_web_data.py`](scripts/export_web_data.py) → [`web/public/data/`](web/public/data/results.json)
+- Số liệu tĩnh cho web: [`scripts/export_web_data.py`](scripts/export_web_data.py) → [`web/public/data/`](web/public/data/results.json); ảnh Thư viện biển: [`scripts/export_library_images.py`](scripts/export_library_images.py) → [`web/public/library/`](web/public/library/0.jpg)
 - Kiểm thử: [`tests/test_enhance.py`](tests/test_enhance.py)
 - Hình: [`report/figures/spike_enhance/`](report/figures/spike_enhance/before_after_01.png), [`BaoCao/Nhom07/figures/`](BaoCao/Nhom07/figures/source/make_qualitative.py) (ảnh định tính, ảnh giao diện)
 
