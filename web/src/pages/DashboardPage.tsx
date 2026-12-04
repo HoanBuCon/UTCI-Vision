@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Eda, Results } from "../api/staticTypes";
 import { useHealth } from "../api/useHealth";
@@ -21,13 +22,17 @@ export default function DashboardPage() {
   const { data: eda } = useStatic<Eda>("eda");
   const { data: res } = useStatic<Results>("results");
   const { health, error } = useHealth();
+  const [full, setFull] = useState(false);
   const boot = Object.fromEntries((res?.bootstrap ?? []).map((b) => [b.metric, b]));
   const e1 = res?.e1[0];
   const e8 = (m: string) => res?.e8.find((r) => r.phuong_phap === m && r.kich_thuoc === "tất cả");
 
   return (
     <>
-      <div className="hero" style={{ backgroundImage: `url(${wallpaper})` }}>
+      <div className={`hero ${full ? "full" : ""}`} style={{ backgroundImage: `url(${wallpaper})` }}>
+        <button className="hero-toggle" onClick={() => setFull((f) => !f)} title={full ? "Thu gọn ảnh nền" : "Xem toàn bộ ảnh nền"} aria-pressed={full}>
+          <Icon name={full ? "shrink" : "expand"} size={16} /> {full ? "Thu gọn" : "Toàn ảnh"}
+        </button>
         <PageHead
           title="Hệ thống nhận diện biển báo giao thông"
           desc="Phát hiện, phân loại 27 loại biển theo QCVN 41:2019 và đọc giá trị trên biển từ ảnh, video và webcam — kết hợp CV truyền thống (tăng cường ảnh, phân đoạn màu, HOG, theo vết Kalman) với học sâu (YOLO11s, VietOCR)."

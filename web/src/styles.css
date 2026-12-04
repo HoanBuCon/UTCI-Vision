@@ -252,7 +252,15 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .hero .page-head { position: relative; margin: 0; width: 100%; }
 .hero .page-head h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
 .hero .page-head p { color: rgba(255, 255, 255, 0.88); }
-@media (max-width: 640px) { .hero { min-height: 240px; padding: 18px 16px; } }
+/* Nút "Toàn ảnh": khung theo đúng tỉ lệ ảnh (1056 × 637) nên thấy trọn ảnh, không bị cắt. */
+.hero { transition: min-height 0.25s ease; }
+.hero.full { aspect-ratio: 1056 / 637; background-position: center; }
+.hero-toggle {
+  position: absolute; top: 12px; right: 12px; z-index: 1; height: 30px; padding: 0 10px; gap: 6px; font-size: 12.5px;
+  background: rgba(0, 0, 0, 0.45); border-color: rgba(255, 255, 255, 0.35); color: #fff; backdrop-filter: blur(4px);
+}
+.hero-toggle:hover:not(:disabled) { background: rgba(0, 0, 0, 0.65); }
+@media (max-width: 640px) { .hero { min-height: 240px; padding: 18px 16px; } .hero.full { min-height: 0; padding-top: 52px; } }
 
 .card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
