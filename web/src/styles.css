@@ -442,6 +442,13 @@ figcaption { text-align: center; font-size: 12.5px; color: var(--fg-2); margin-t
 .library { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .library li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
 .library li p { margin: 6px 0 0; font-size: 13.5px; color: var(--fg-2); }
+.library li { display: flex; gap: 12px; align-items: flex-start; }
+.library .sign-img {
+  flex: none; width: 88px; height: 88px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+  display: grid; place-items: center; overflow: hidden;
+}
+.library .sign-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.library .sign-body { min-width: 0; }
 .tag { font-size: 12px; margin-left: 6px; }
 .tag-prohibitory { color: var(--prohibitory); }
 .tag-warning { color: var(--warnc); }
