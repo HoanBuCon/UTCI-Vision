@@ -21,11 +21,14 @@ export type ImageInput = { file: File } | { sample: string } | { input: string }
 /** Video đầu vào: file tải lên hoặc tên video trong inputs/. */
 export type VideoInput = { file: File } | { input: string };
 
-/** Tham số pipeline gửi kèm mọi request (ảnh, so sánh, job video, realtime) — cùng một nguồn. */
-export type PipelineParams = Partial<PipelineSettings>;
+/** Hệ thống dùng cho video / webcam: học sâu (YOLO11s) hoặc CV truyền thống (màu + hình dạng + HOG + SVM). */
+export type Method = "dl" | "cv";
 
-function pipelineQuery(p: PipelineParams = {}): Record<string, boolean | number | undefined> {
-  return { enhance: p.enhance, verifier: p.verifier, imgsz: p.imgsz, tiled: p.tiled, ocr: p.ocr };
+/** Tham số pipeline gửi kèm mọi request (ảnh, so sánh, job video, realtime) — cùng một nguồn. */
+export type PipelineParams = Partial<PipelineSettings> & { method?: Method };
+
+function pipelineQuery(p: PipelineParams = {}): Record<string, boolean | number | string | undefined> {
+  return { enhance: p.enhance, verifier: p.verifier, imgsz: p.imgsz, tiled: p.tiled, ocr: p.ocr, method: p.method };
 }
 
 export type Degrade = "dark" | "noise" | "blur" | null;

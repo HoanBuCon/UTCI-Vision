@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse
 
 from .. import __version__
 from ..config import load_classes, load_config, load_yaml, resolve
-from ..pipeline import DISABLED, FrameResult, Recognizer
+from ..pipeline import DISABLED, METHODS, FrameResult, Recognizer, make_recognizer
 from ..structures import Detection
 from .schemas import (
     CandidateOut,
@@ -129,6 +129,17 @@ def settings(request: Request) -> SettingsOut:
         tiled=bool(cfg["detector"].get("tiled", False)),
         ocr=bool(cfg["ocr"]["enabled"]),
     )
+
+
+def _method_error(app: FastAPI, method: str) -> tuple[int, str] | None:
+    """Hệ thống video / realtime: "dl" cần YOLO, "cv" cần HOG + SVM. Trả (mã HTTP, lý do) khi chưa chạy được."""
+    if method not in METHODS:
+        return 400, f"method phải là {' | '.join(METHODS)}, nhận '{method}'"
+    stage = "detector" if method == "dl" else "classic"
+    if getattr(app.state.components, stage) is None:
+        what = "mô hình phát hiện" if method == "dl" else "bộ phân loại HOG + SVM"
+        return 503, f"Chưa nạp được {what}: {app.state.components.status.get(stage)}"
+    return None
 
 
 def _require_detector(request: Request) -> None:
@@ -500,15 +511,18 @@ async def create_video_job(
     imgsz: int | None = None,
     tiled: bool | None = None,
     ocr: bool | None = None,
+    method: str = "dl",
 ) -> JobCreated:
     """Video tải lên (lưu tạm vào outputs/) hoặc video trong inputs/ (đọc tại chỗ, không xoá) -> job nền,
-    cùng bộ cấu hình với trang ảnh."""
-    _require_detector(request)
+    cùng bộ cấu hình với trang ảnh. method: "dl" (YOLO11s + theo vết + OCR) | "cv" (màu + hình dạng + HOG + SVM)."""
+    if err := _method_error(request.app, method):
+        raise HTTPException(*err)
     jobs = request.app.state.jobs
     cfg = _pipeline_cfg(request.app, enhance, verifier, imgsz, tiled, ocr)
     jobs.cleanup(request.app.state.api_cfg["outputs_ttl_hours"])
     if input_name:
-        return JobCreated(job_id=jobs.submit(_input_path(request.app, input_name, "video"), cfg, delete_source=False))
+        path = _input_path(request.app, input_name, "video")
+        return JobCreated(job_id=jobs.submit(path, cfg, delete_source=False, method=method))
     if file is None:
         raise HTTPException(400, "Cần gửi file video hoặc tham số input (tên video trong inputs/)")
     ext = "." + (file.filename or "video.mp4").rsplit(".", 1)[-1].lower()
@@ -553,14 +567,15 @@ async def stream(
     imgsz: int | None = None,
     tiled: bool | None = None,
     ocr: bool | None = None,
+    method: str = "dl",
 ) -> None:
     """Realtime (webcam hoặc video phát trên trình duyệt): client gửi JPEG (bytes) -> server trả DetectResponse
-    (JSON). Back-pressure: client chỉ gửi frame tiếp theo khi nhận xong kết quả. Mỗi kết nối một
-    Recognizer(video=True) với cấu hình ghi đè qua query (giống trang ảnh), dùng chung mô hình đã nạp."""
+    (JSON). Back-pressure: client chỉ gửi frame tiếp theo khi nhận xong kết quả. Mỗi kết nối một bộ nhận diện
+    video (method "dl" = học sâu, "cv" = CV truyền thống) với cấu hình ghi đè qua query, dùng chung mô hình đã nạp."""
     await websocket.accept()
     app = websocket.app
-    if app.state.components.detector is None:
-        await websocket.send_json({"error": f"Chưa nạp được mô hình: {app.state.components.status.get('detector')}"})
+    if err := _method_error(app, method):
+        await websocket.send_json({"error": err[1]})
         await websocket.close()
         return
     try:
@@ -569,7 +584,7 @@ async def stream(
         await websocket.send_json({"error": exc.detail})
         await websocket.close()
         return
-    rec = Recognizer(cfg, app.state.components, video=True)
+    rec = make_recognizer(cfg, app.state.components, method)
     max_w = app.state.api_cfg["stream"]["max_width"]
     try:
         while True:

@@ -162,10 +162,10 @@ export default function VideoPage() {
         )}
       </Card>
 
-      <SettingsPanel fields={["imgsz", "enhance", "verifier", "tiled", "ocr"]} disabled={busy} />
+      <SettingsPanel fields={["method", "imgsz", "enhance", "verifier", "tiled", "ocr"]} disabled={busy} />
 
       <Card title="2. Chạy">
-        <div className="controls">
+        <div className="controls bottom">
           <div className="control">
             <span>Chế độ</span>
             <Seg<Mode>
@@ -198,7 +198,7 @@ export default function VideoPage() {
               </button>
             )}
             {rt.running && <span className="badge">{rt.fps.toFixed(1)} FPS xử lý</span>}
-            <span className="small muted">{settingsLabel(settings, false)}</span>
+            <span className="small muted">{settingsLabel(settings, false, true)}</span>
           </div>
         </div>
         {mode === "job" && frames && (

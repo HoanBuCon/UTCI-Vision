@@ -239,3 +239,33 @@ def test_websocket_stream_uses_settings(ready):
     assert det.imgsz == [640]
     with ready.websocket_connect("/api/v1/stream?imgsz=99") as ws:
         assert "imgsz" in ws.receive_json()["error"]
+
+
+# ---------------------------------------------------------------- video / realtime bằng CV truyền thống
+
+
+def test_stream_and_video_job_with_classic_cv(ready, inputs_dir):
+    with ready.websocket_connect("/api/v1/stream?method=cv") as ws:
+        assert "HOG + SVM" in ws.receive_json()["error"]  # chưa có bộ phân loại
+    with ready.websocket_connect("/api/v1/stream?method=abc") as ws:
+        assert "method" in ws.receive_json()["error"]
+    assert ready.post("/api/v1/jobs/video?input=clip.mp4&method=cv").status_code == 503
+
+    ready.app.state.components.classic = FakeClassic()
+    frame = cv2.imencode(".jpg", _sign_image())[1].tobytes()
+    with ready.websocket_connect("/api/v1/stream?method=cv") as ws:
+        replies = []
+        for _ in range(4):
+            ws.send_bytes(frame)
+            replies.append(ws.receive_json())
+    det = replies[3]["detections"][0]
+    assert det["class_name"] == "Giới hạn tốc độ" and det["track_id"] == 1
+    assert "segment" in replies[3]["latency_ms"] and "detector" not in replies[3]["latency_ms"]
+
+    job = ready.post("/api/v1/jobs/video?input=clip.mp4&method=cv").json()["job_id"]
+    for _ in range(100):
+        status = ready.get(f"/api/v1/jobs/{job}").json()
+        if status["status"] in ("done", "failed"):
+            break
+        time.sleep(0.1)
+    assert status["status"] == "done", status  # khung xám, không có biển: chạy hết, không lỗi

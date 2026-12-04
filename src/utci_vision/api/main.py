@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .. import __version__
 from ..config import load_config, resolve
 from ..env import Ports
-from ..pipeline import Components, Recognizer, load_components, resolve_device
+from ..pipeline import Components, load_components, make_recognizer, resolve_device
 from .jobs import JobManager
 from .routes import router
 
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
         app.state.components = load_components(app.state.pipeline_cfg)
     app.state.jobs = JobManager(
         resolve(app.state.api_cfg["outputs_dir"]),
-        lambda cfg=None: Recognizer(cfg or app.state.pipeline_cfg, app.state.components, video=True),
+        lambda cfg=None, method="dl": make_recognizer(cfg or app.state.pipeline_cfg, app.state.components, method),
         app.state.api_cfg["limits"]["video_max_seconds"],
     )
     yield
