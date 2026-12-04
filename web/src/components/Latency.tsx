@@ -1,6 +1,8 @@
 const LABELS: Record<string, string> = {
   enhance: "Tăng cường [CV]",
   detector: "YOLO11 [DL]",
+  segment: "Màu + hình dạng [CV]",
+  classify: "HOG + SVM [CV]",
   tracking: "Theo vết [CV]",
   tasks: "Xác minh / OCR",
   total: "Tổng",

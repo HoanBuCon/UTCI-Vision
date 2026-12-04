@@ -285,3 +285,70 @@ class Recognizer:
     def close(self) -> None:
         if self.executor is not None:
             self.executor.shutdown(wait=False, cancel_futures=True)
+
+
+class ClassicRecognizer:
+    """Hệ thống CV truyền thống cho video / realtime (không mạng nơ-ron), cùng giao diện với Recognizer:
+
+        frame ─► enhance [CV] ─► màu HSV + hình dạng ─► HOG + màu + SVM ─► tracking [CV]
+
+    Không có bộ xác minh / OCR (chỉ hệ thống học sâu dùng). Tốc độ ~20–25 ms / frame 1280 px trên CPU.
+    """
+
+    def __init__(self, cfg: dict[str, Any], components: Components, video: bool = True):
+        from .tracking import Tracker
+
+        if components.classic is None:
+            raise ValueError("Chưa có bộ phân loại HOG + SVM (scripts/train_hog_svm.py)")
+        self.cfg, self.components = cfg, components
+        t = cfg["tracking"]
+        self.tracker = (
+            Tracker(t["iou_threshold"], t["max_age"], t["min_hits"], t["vote_window"])
+            if video and t["enabled"]
+            else None
+        )
+        self.color_ranges = load_config("verifier")["features"]["color_ranges"]
+        self.detect_cfg = load_config("traditional")["detect"]
+        self.background = len(load_classes())  # lớp "nền" của SVM
+        self.frame_idx = 0
+
+    def process(self, frame_bgr: np.ndarray, debug: bool = False) -> FrameResult:
+        from . import traditional as tr
+
+        lat: dict[str, float] = {}
+        t0 = time.perf_counter()
+        image = frame_bgr
+        if self.cfg["quality"]["enabled"] and self.cfg["enhance"]["enabled"]:
+            q = assess(frame_bgr, self.cfg["quality"]["downscale_width"])
+            ops = needed_ops(q, self.cfg["quality"])
+            if ops:
+                image = enhance(frame_bgr, ops, self.cfg["enhance"])
+        lat["enhance"] = (time.perf_counter() - t0) * 1000
+
+        dets, _, info = tr.detect(image, self.components.classic, self.color_ranges, self.detect_cfg)
+        dets = [d for d in dets if d.class_id != self.background]
+        lat["segment"], lat["classify"] = info["ms"]["segment"], info["ms"]["classify"]
+
+        if self.tracker is not None:
+            t2 = time.perf_counter()
+            dets = self.tracker.update(dets, self.frame_idx)
+            lat["tracking"] = (time.perf_counter() - t2) * 1000
+        lat["total"] = (time.perf_counter() - t0) * 1000
+        result = FrameResult(self.frame_idx, dets, {k: round(v, 2) for k, v in lat.items()})
+        self.frame_idx += 1
+        return result
+
+    def close(self) -> None:
+        pass
+
+
+METHODS = ("dl", "cv")
+
+
+def make_recognizer(cfg: dict[str, Any], components: Components, method: str = "dl", video: bool = True):
+    """`dl` = hệ thống học sâu (Recognizer); `cv` = hệ thống CV truyền thống (ClassicRecognizer)."""
+    if method == "cv":
+        return ClassicRecognizer(cfg, components, video=video)
+    if method == "dl":
+        return Recognizer(cfg, components, video=video)
+    raise ValueError(f"method phải là {' | '.join(METHODS)}, nhận '{method}'")

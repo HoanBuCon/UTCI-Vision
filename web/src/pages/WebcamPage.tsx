@@ -39,10 +39,10 @@ export default function WebcamPage() {
   return (
     <section>
       <h1>Webcam thời gian thực</h1>
-      <SettingsPanel fields={["imgsz", "enhance", "verifier", "tiled", "ocr"]} disabled={rt.running} />
+      <SettingsPanel fields={["method", "imgsz", "enhance", "verifier", "tiled", "ocr"]} disabled={rt.running} />
       <p>
         {rt.running ? <button onClick={rt.stop}>Dừng</button> : <button onClick={start}>Bật camera</button>}{" "}
-        {rt.running && <span className="badge">{rt.fps.toFixed(1)} FPS</span>} <span className="small muted">{settingsLabel(settings, false)}</span>
+        {rt.running && <span className="badge">{rt.fps.toFixed(1)} FPS</span>} <span className="small muted">{settingsLabel(settings, false, true)}</span>
       </p>
       {rt.error && <p className="error">{rt.error}</p>}
       <div className="split">

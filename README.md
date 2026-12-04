@@ -108,7 +108,7 @@ Chi tiết: [`docs/danh_gia/`](docs/danh_gia/) · báo cáo LaTeX: [`BaoCao/Nhom
 | Mã | Thành viên | Vai trò | Mảng phụ trách chính |
 |---|---|---|---|
 | TV1 | **Trần Trọng Hoàn** (nhóm trưởng) | Tech Lead · tích hợp · đánh giá | Kiến trúc, pipeline tích hợp, tác vụ bất đồng bộ, bộ xác minh, hệ thống đối chứng CV, toàn bộ thí nghiệm, review mã |
-| TV2 | **Nông Hữu Thịnh** | CV · Frontend | Tăng cường ảnh, cắt vùng số, vẽ kết quả, giao diện web, video demo |
+| TV2 | **Nông Hữu Thịnh** | CV · Frontend | Tăng cường ảnh, cắt vùng số, vẽ kết quả, giao diện web (cấu hình demo dùng chung, thời gian thực), video demo |
 | TV3 | **Nguyễn Quang Minh** | Học sâu · Backend · DevOps | YOLO11, notebook, API / WebSocket / job video, theo vết, OCR, Docker, CI |
 | TV4 | **Vũ Ngọc Quý** | Báo cáo · nội dung | Báo cáo LaTeX, slide, nội dung 27 lớp QCVN, hậu xử lý OCR (regex, từ điển) |
 | TV5 | **Trần Văn Dưỡng** | Dữ liệu · Kiểm thử | Dữ liệu (kiểm tra, EDA, chia, đóng gói), trang Dữ liệu / Thư viện, benchmark, kiểm thử |
@@ -128,7 +128,7 @@ bộ xác minh và hệ thống đối chứng CV; review kỹ thuật toàn b�
 | S3 | Bộ xác minh LightGBM + đặc trưng vùng + thử nghiệm khả thi T0/T1; E8 (HOG / SIFT + SVM ↔ YOLO) và hệ thống đối chứng CV; tích hợp xác minh + đọc số vào pipeline |
 | S4 | Tác vụ theo vết chạy bất đồng bộ trong `Recognizer`; T3 (biển nhỏ) và T4 (tăng cường ảnh) |
 | S5 | Ablation E2 và tổng hợp kết quả; review kỹ thuật bản nháp báo cáo |
-| S6 | Review cuối, chuẩn bị phản biện |
+| S6 | `ClassicRecognizer` + `make_recognizer`: video / webcam chọn được học sâu hoặc CV truyền thống (CV chạy thời gian thực); review cuối, chuẩn bị phản biện |
 | Xuyên suốt | Review Pull Request, hướng dẫn kỹ thuật, cập nhật SRS / ADR / tài liệu bàn giao |
 
 **Mã nguồn phụ trách:**
@@ -152,11 +152,12 @@ hình minh hoạ và video demo.
 | S3 | Cắt vùng số cho OCR; trang Video |
 | S4 | Trang Webcam |
 | S5 | Trang Pipeline / Giải thích + đầu ra debug |
-| S6 | Quay và dựng video demo 3–5 phút; hình minh hoạ cho báo cáo |
+| S6 | Cấu hình demo dùng chung cho mọi trang (`SettingsPanel`, nhớ trong trình duyệt, nút Mặc định); tự lấy ảnh / video từ `inputs/`; chế độ thời gian thực cho trang Video, chọn DL / CV trên Video và Webcam; quay và dựng video demo 3–5 phút; hình minh hoạ cho báo cáo |
 
 **Mã nguồn phụ trách:**
 - CV: [`src/utci_vision/enhance.py`](src/utci_vision/enhance.py), [`src/utci_vision/visualize.py`](src/utci_vision/visualize.py), hàm `value_region` trong [`src/utci_vision/ocr.py`](src/utci_vision/ocr.py), [`scripts/spike_enhance.py`](scripts/spike_enhance.py)
 - Giao diện: [`web/src/App.tsx`](web/src/App.tsx), [`web/src/main.tsx`](web/src/main.tsx), [`web/src/layout/`](web/src/layout/AppShell.tsx), [`web/src/components/`](web/src/components/ui.tsx), [`web/src/styles.css`](web/src/styles.css), [`web/src/theme.tsx`](web/src/theme.tsx)
+- Cấu hình demo, thời gian thực: [`web/src/settings.tsx`](web/src/settings.tsx), [`SettingsPanel`](web/src/components/SettingsPanel.tsx), [`InputPicker`](web/src/components/InputPicker.tsx) (tab `inputs/`), [`useRealtime`](web/src/components/useRealtime.ts), [`SeenList`](web/src/components/SeenList.tsx)
 - Trang: [`DlDemoPage`](web/src/pages/DlDemoPage.tsx), [`TraditionalPage`](web/src/pages/TraditionalPage.tsx), [`ComparePage`](web/src/pages/ComparePage.tsx), [`PipelinePage`](web/src/pages/PipelinePage.tsx), [`VideoPage`](web/src/pages/VideoPage.tsx), [`WebcamPage`](web/src/pages/WebcamPage.tsx), [`ResultsPage`](web/src/pages/ResultsPage.tsx), [`DashboardPage`](web/src/pages/DashboardPage.tsx), [`AboutPage`](web/src/pages/AboutPage.tsx)
 - Số liệu tĩnh cho web: [`scripts/export_web_data.py`](scripts/export_web_data.py) → [`web/public/data/`](web/public/data/results.json)
 - Kiểm thử: [`tests/test_enhance.py`](tests/test_enhance.py)
@@ -173,12 +174,12 @@ hình minh hoạ và video demo.
 | S3 | Tích hợp VietOCR; theo vết Kalman + IoU + bỏ phiếu; job video + giới hạn upload |
 | S4 | WebSocket `/stream` + back-pressure; OCR dòng chữ, biển phụ, chọn khung tốt nhất |
 | S5 | Tối ưu FPS + export ONNX; Docker GPU + healthcheck; chốt trọng số (model freeze) |
-| S6 | Sửa lỗi, code freeze, tag v1.0; README tái lập + kiểm tra máy sạch |
+| S6 | API `GET /settings` (cấu hình mặc định), `GET /inputs` + phục vụ tệp `inputs/`, tham số `input` / `method` cho ảnh, job video và `/stream`; sửa lỗi, code freeze, tag v1.0; README tái lập + kiểm tra máy sạch |
 
 **Mã nguồn phụ trách:**
 - Học sâu: [`src/utci_vision/detector.py`](src/utci_vision/detector.py), [`src/utci_vision/training.py`](src/utci_vision/training.py), [`configs/yolo.yaml`](configs/yolo.yaml), [`notebooks/train/`](notebooks/README.md) (`_template.py` + 3 notebook), [`scripts/build_notebooks.py`](scripts/build_notebooks.py), [`scripts/import_run.py`](scripts/import_run.py), [`scripts/infer.py`](scripts/infer.py)
 - Theo vết, OCR: [`src/utci_vision/tracking.py`](src/utci_vision/tracking.py), [`src/utci_vision/ocr.py`](src/utci_vision/ocr.py) (`TextReader`, `text_lines`, `find_sub_sign`, `read_sign`), [`configs/ocr.yaml`](configs/ocr.yaml)
-- API: [`src/utci_vision/api/`](src/utci_vision/api/main.py) (`main.py`, `routes.py`, `schemas.py`, `jobs.py`, `__main__.py`), [`configs/api.yaml`](configs/api.yaml), [`web/src/api/`](web/src/api/client.ts)
+- API: [`src/utci_vision/api/`](src/utci_vision/api/main.py) (`main.py`, `routes.py`, `schemas.py`, `jobs.py`, `__main__.py`), [`configs/api.yaml`](configs/api.yaml) (gồm `inputs_dir`), [`web/src/api/`](web/src/api/client.ts) (gồm [`useInputs.ts`](web/src/api/useInputs.ts))
 - Môi trường, DevOps: [`src/utci_vision/env.py`](src/utci_vision/env.py), [`scripts/env.py`](scripts/env.py), [`scripts/dev.py`](scripts/dev.py), [`Makefile`](Makefile), [`docker-compose.yml`](docker-compose.yml), [`docker/`](docker/api.Dockerfile), [`web/Dockerfile`](web/Dockerfile), [`web/nginx.conf.template`](web/nginx.conf.template), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`pyproject.toml`](pyproject.toml), `requirements*.txt`, [`.env.example`](.env.example), [`jupyter_server_config.py`](jupyter_server_config.py)
 - Kiểm thử: [`tests/test_api.py`](tests/test_api.py), [`tests/test_api_contract.py`](tests/test_api_contract.py), [`tests/test_config_env.py`](tests/test_config_env.py), [`tests/test_training.py`](tests/test_training.py)
 - Tài liệu: [`docs/01_TECHSTACK.md`](docs/01_TECHSTACK.md), [`docs/models.md`](docs/models.md), [`docs/huong_dan_colab_kaggle.md`](docs/huong_dan_colab_kaggle.md), [`docs/HUONG_DAN_CHAY_WINDOWS.md`](docs/HUONG_DAN_CHAY_WINDOWS.md)
@@ -238,7 +239,7 @@ Viết tắt: **H** Hoàn · **T** Thịnh · **M** Minh · **Q** Quý · **D** 
 
 | Đường dẫn | Nội dung | Chính | Phối hợp |
 |---|---|---|---|
-| [`src/utci_vision/pipeline.py`](src/utci_vision/pipeline.py) | Ghép các khâu, `Recognizer`, tác vụ nền theo vết | H | M |
+| [`src/utci_vision/pipeline.py`](src/utci_vision/pipeline.py) | Ghép các khâu, `Recognizer`, `ClassicRecognizer` (CV cho video / webcam), `make_recognizer`, tác vụ nền theo vết | H | M |
 | [`src/utci_vision/config.py`](src/utci_vision/config.py), [`structures.py`](src/utci_vision/structures.py), [`registry.py`](src/utci_vision/registry.py) | Cấu hình, kiểu dữ liệu chung, sổ đăng ký thí nghiệm | H | M |
 | [`src/utci_vision/enhance.py`](src/utci_vision/enhance.py) | [CV] Đánh giá chất lượng + tăng cường thích nghi | T | H |
 | [`src/utci_vision/detector.py`](src/utci_vision/detector.py) | [DL] YOLO11: suy luận, FP16, cắt ô | M | H |
@@ -248,14 +249,14 @@ Viết tắt: **H** Hoàn · **T** Thịnh · **M** Minh · **Q** Quý · **D** 
 | [`src/utci_vision/traditional.py`](src/utci_vision/traditional.py) | [CV] Hệ thống đối chứng HSV / hình dạng / HOG / SVM | H | T |
 | [`src/utci_vision/visualize.py`](src/utci_vision/visualize.py) | Vẽ khung, nhãn tiếng Việt | T | M |
 | [`src/utci_vision/training.py`](src/utci_vision/training.py), [`env.py`](src/utci_vision/env.py) | Tiện ích notebook, môi trường / cổng | M | — |
-| [`src/utci_vision/api/`](src/utci_vision/api/routes.py) | FastAPI: route, schema, job video, WebSocket | M | H |
+| [`src/utci_vision/api/`](src/utci_vision/api/routes.py) | FastAPI: route, schema, job video, WebSocket, cấu hình mặc định, thư mục `inputs/` | M | H |
 | [`src/utci_vision/data/`](src/utci_vision/data/split.py) | Nhãn YOLO, kiểm tra, ảnh gần trùng, chia, đóng gói | D | H |
 | [`src/utci_vision/evaluation/`](src/utci_vision/evaluation/metrics.py) | Metric, ablation, ảnh suy giảm, đo FPS | H | D |
 | [`configs/`](configs/pipeline.yaml) | `pipeline`, `verifier`, `traditional` (H) · `yolo`, `ocr`, `api` (M) · `data`, `samples`, `classes` (D) · `ocr_lexicon`, ý nghĩa lớp (Q) | theo file | — |
 | [`scripts/`](scripts/evaluate.py) | Thí nghiệm (H) · dữ liệu, EDA (D) · huấn luyện, suy luận, môi trường (M) · spike, xuất số liệu web (T) | theo file | — |
 | [`notebooks/train/`](notebooks/README.md) | Notebook fine-tune Local / Colab / Kaggle | M | D (smoke test) |
 | [`tests/`](tests/) | Unit test, test hợp đồng API | theo module | D (bổ sung, hồi quy) |
-| [`web/src/pages/`](web/src/pages/DlDemoPage.tsx), [`components/`](web/src/components/ui.tsx), [`layout/`](web/src/layout/AppShell.tsx) | Giao diện React | T | D (Library, Data) |
+| [`web/src/pages/`](web/src/pages/DlDemoPage.tsx), [`components/`](web/src/components/ui.tsx), [`layout/`](web/src/layout/AppShell.tsx), [`settings.tsx`](web/src/settings.tsx) | Giao diện React, cấu hình demo dùng chung, thời gian thực | T | D (Library, Data) |
 | [`web/src/api/`](web/src/api/client.ts) | Client + kiểu TypeScript (hợp đồng API) | M | T |
 | [`docker/`](docker/api.Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`Makefile`](Makefile), [`.github/`](.github/workflows/ci.yml) | Đóng gói, lệnh DevOps, CI | M | — |
 | [`docs/`](docs/02_SRS.md) | SRS, ADR, đánh giá, bàn giao (H) · techstack, models, hướng dẫn chạy (M) · data card (D) | theo file | — |
