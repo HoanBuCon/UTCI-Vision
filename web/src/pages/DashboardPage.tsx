@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Eda, Results } from "../api/staticTypes";
 import { useHealth } from "../api/useHealth";
+import wallpaper from "../assets/home_wallpaper.jpg";
 import Icon from "../components/Icon";
 import { Card, fmt, int, Kpi, PageHead, pct, useStatic } from "../components/ui";
 
@@ -26,14 +27,16 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHead
-        title="Hệ thống nhận diện biển báo giao thông Việt Nam"
-        desc="Phát hiện, phân loại 27 loại biển theo QCVN 41:2019 và đọc giá trị trên biển từ ảnh, video và webcam — kết hợp CV truyền thống (tăng cường ảnh, phân đoạn màu, HOG, theo vết Kalman) với học sâu (YOLO11s, VietOCR)."
-      >
-        <Link className="btn btn-primary" to="/demo/dl">
-          <Icon name="play" size={16} /> Thử ngay
-        </Link>
-      </PageHead>
+      <div className="hero" style={{ backgroundImage: `url(${wallpaper})` }}>
+        <PageHead
+          title="Hệ thống nhận diện biển báo giao thông"
+          desc="Phát hiện, phân loại 27 loại biển theo QCVN 41:2019 và đọc giá trị trên biển từ ảnh, video và webcam — kết hợp CV truyền thống (tăng cường ảnh, phân đoạn màu, HOG, theo vết Kalman) với học sâu (YOLO11s, VietOCR)."
+        >
+          <Link className="btn btn-primary" to="/demo/dl">
+            <Icon name="play" size={16} /> Thử ngay
+          </Link>
+        </PageHead>
+      </div>
 
       <div className="grid kpis">
         <Kpi label="Dữ liệu" value={eda ? int(eda.totals.images) : "…"} sub={eda ? `ảnh · ${int(eda.totals.boxes)} biển · ${eda.totals.classes} lớp` : undefined} />

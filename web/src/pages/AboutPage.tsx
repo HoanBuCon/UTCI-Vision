@@ -23,7 +23,7 @@ export default function AboutPage() {
       <div className="grid g2">
         <Card title="Bài toán">
           <p style={{ marginTop: 0 }}>
-            Nhận diện biển báo giao thông Việt Nam trong ảnh / video từ camera hành trình: tìm vị trí, xác định loại biển (27 lớp theo QCVN 41:2019), đọc giá trị số và chữ trên biển, và giải thích ý
+            Nhận diện biển báo giao thông trong ảnh / video từ camera hành trình: tìm vị trí, xác định loại biển (27 lớp theo QCVN 41:2019), đọc giá trị số và chữ trên biển, và giải thích ý
             nghĩa bằng tiếng Việt.
           </p>
           <p>
