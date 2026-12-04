@@ -242,6 +242,26 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .page-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
 .page-head p { margin: 4px 0 0; color: var(--fg-2); max-width: 820px; }
 
+/* Trang chủ: ảnh nền (assets/peak_traffic_sign_detection.png) + lớp phủ tối để chữ luôn đọc được ở cả hai giao diện. */
+.hero {
+  position: relative; overflow: hidden; margin-bottom: 20px; border-radius: var(--radius);
+  background-size: cover; background-position: center 35%;
+  min-height: 300px; display: flex; align-items: flex-end; padding: 28px;
+}
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.72) 100%); }
+.hero .page-head { position: relative; margin: 0; width: 100%; }
+.hero .page-head h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+.hero .page-head p { color: rgba(255, 255, 255, 0.88); }
+/* Nút "Toàn ảnh": khung theo đúng tỉ lệ ảnh (1056 × 637) nên thấy trọn ảnh, không bị cắt. */
+.hero { transition: min-height 0.25s ease; }
+.hero.full { aspect-ratio: 1056 / 637; background-position: center; }
+.hero-toggle {
+  position: absolute; top: 12px; right: 12px; z-index: 1; height: 30px; padding: 0 10px; gap: 6px; font-size: 12.5px;
+  background: rgba(0, 0, 0, 0.45); border-color: rgba(255, 255, 255, 0.35); color: #fff; backdrop-filter: blur(4px);
+}
+.hero-toggle:hover:not(:disabled) { background: rgba(0, 0, 0, 0.65); }
+@media (max-width: 640px) { .hero { min-height: 240px; padding: 18px 16px; } .hero.full { min-height: 0; padding-top: 52px; } }
+
 .card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 16px; box-shadow: var(--shadow); min-width: 0;

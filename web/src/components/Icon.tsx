@@ -20,6 +20,8 @@ const PATHS: Record<string, string> = {
   play: "M7 4.5v15l12-7.5z",
   arrow: "M5 12h14M13 6l6 6-6 6",
   close: "M6 6l12 12M18 6 6 18",
+  expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  shrink: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
 };
 
 export default function Icon({ name, size = 20 }: { name: keyof typeof PATHS | string; size?: number }) {
