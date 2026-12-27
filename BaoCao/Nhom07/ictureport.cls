@@ -348,7 +348,7 @@
        \coverlabel{}{\memberFive}}%
     \coverrow[t]{1.0cm}{\fontsize{14}{21}\selectfont\bfseries\coverlabel{Giảng viên hướng dẫn:}{\instructorName}}%
     \vfill
-    {\centering\fontsize{14}{17}\selectfont\bfseries THÁI NGUYÊN, THÁNG \reportMonth\ NĂM \reportYear\par}
+    {\centering\fontsize{14}{17}\selectfont\bfseries THÁI NGUYÊN, NGÀY \reportDay\ THÁNG \reportMonth\ NĂM \reportYear\par}
     \vspace*{0.3cm}
   \end{titlepage}}
 
