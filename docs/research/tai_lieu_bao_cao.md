@@ -87,13 +87,17 @@ và proceedings.com cũng chặn hoặc bắt kiểm tra bot. Với các mục n
 
 | Khoá | Liên kết trong PDF |
 |---|---|
-| `redmon2016yolo`, `wang2020cspnet`, `lin2017fpn`, `liu2018panet`, `feng2021tood`, `zhu2016tt100k` | CVF Open Access (bản chính thức của hội nghị) |
-| `ren2015faster`, `bewley2016sort`, `akyon2022sahi`, `he2015spp`, `zheng2020ciou` | arXiv (bản tiền ấn phẩm của chính bài) |
-| `wang2024yolov10` | proceedings.neurips.cc |
+| `redmon2016yolo`, `wang2020cspnet`, `lin2017fpn`, `liu2018panet`, `feng2021tood`, `ren2015faster`, `bewley2016sort`, `akyon2022sahi`, `he2015spp`, `zheng2020ciou`, `lin2014coco`, `ertler2020mapillary`, `li2020gfl`, `wang2024yolov10` | arXiv (bản tiền ấn phẩm của chính bài) |
+| `ke2017lightgbm` | proceedings.neurips.cc (không có trên arXiv) |
+| `zhu2016tt100k` | cg.cs.tsinghua.edu.cn/traffic-sign (trang tác giả) |
+| `lowe2004sift` | cs.ubc.ca/~lowe (trang tác giả) |
+| `escalera1997road` | hdl.handle.net/10016/7110 (kho của ĐH Carlos III Madrid, trường của tác giả) |
+| `cortes1995svm` | homepages.math.uic.edu (bản PDF lưu ở trường đại học) |
+| `zuiderveld1994clahe` | cse.unr.edu (bản scan dùng cho học phần) |
 | `dalal2005hog` | lear.inrialpes.fr (trang tác giả) |
 | `houben2013gtsdb` | ini.rub.de (viện của tác giả) |
 | `maldonado2007svm` | gram.web.uah.es (nhóm tác giả) |
-| `tomasi1998bilateral` | users.cs.duke.edu/~tomasi (trang tác giả) |
+| `tomasi1998bilateral` | users.soe.ucsc.edu/~manduchi (trang tác giả) |
 | `kalman1960filter` | cs.yale.edu (bản PDF lưu ở trường đại học) |
 | `kuhn1955hungarian` | math.utoronto.ca (bản scan lưu ở trường đại học) |
 | `hu1962moments` | cs.utexas.edu (bản scan dùng cho học phần) |
@@ -102,9 +106,10 @@ và proceedings.com cũng chặn hoặc bắt kiểm tra bot. Với các mục n
 Bỏ `qcvn41_2019` (văn bản quy chuẩn, không phải nguồn khoa học) theo yêu cầu của nhóm; tên QCVN vẫn được nhắc trong
 bài như chuẩn đặt tên lớp nhưng không trích dẫn. Danh mục còn 37 mục.
 
-Còn lại: `escalera1997road` chưa tìm thấy bản công khai hợp lệ nên giữ DOI (IEEE); `roboflow_dataset` chỉ có trang gốc,
-cần bấm ô kiểm tra Cloudflare khi mở; `cu2024vietnamese` là liên kết tải PDF trực tiếp từ tạp chí;
-`zuiderveld1994clahe` (Elsevier) và các DOI Springer giữ nguyên vì mở được bằng trình duyệt.
+Rà soát lại 27/12/2026 (lần 4), ưu tiên arXiv theo yêu cầu của nhóm: openaccess.thecvf.com trả 403 (cả trong trình duyệt),
+users.cs.duke.edu không kết nối được, link.springer.com trả 503, IEEE và Elsevier chặn. Đã thay liên kết của 15 mục ở bảng trên.
+Còn lại: `roboflow_dataset` chỉ có trang gốc, Cloudflare có thể yêu cầu xác minh khi mở; `cu2024vietnamese` là liên kết tải PDF
+trực tiếp từ tạp chí.
 
 ## Phát hiện khi xác thực
 
