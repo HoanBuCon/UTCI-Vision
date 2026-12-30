@@ -16,7 +16,7 @@ Các sơ đồ học máy, OCR và demo màu/hình thái được nhóm tự v�
 - `sodoquanhe.jpg`: nội dung thực tế là PNG, 685×685 pixel. Bản `.png` giữ nguyên nội dung và kích thước để XeLaTeX đọc đúng định dạng. Dùng tại mục 1.1.2, thay sơ đồ elip tự vẽ trước đó; chưa xác minh tác giả gốc nên chú thích ghi ảnh do người biên soạn cung cấp.
 
 - `Thuat-toan-CNN-co-cau-truc-nhu-the-nao.jpg`: nội dung thực tế là WebP, 708×353 pixel. Bản `.png` được chuyển định dạng bằng Pillow, giữ nguyên kích thước và nội dung, để XeLaTeX đọc được. Trang có đăng hình tương ứng: https://interdata.vn/blog/convolutional-neural-network-la-gi/ (liên kết ảnh: https://interdata.vn/blog/wp-content/uploads/2025/03/Thuat-toan-CNN-co-cau-truc-nhu-the-nao.webp). Đây là nguồn đăng lại, chưa xác minh tác giả gốc; lý thuyết CNN và bảng so sánh vẫn dựa vào Stanford CS231n và sách *Deep Learning*.
-- `anhnhandien.svg`: sơ đồ draw.io do người biên soạn cung cấp, có ảnh raster nhúng sẵn. Bản `.pdf` được xuất bằng Chrome headless với khổ trang 1110×575 px, lề 0, giữ cả chữ trong `foreignObject`; không thay các ảnh hay nhãn bên trong. Chưa xác minh nguồn gốc các ảnh nhúng, nên không gán nguồn bên ngoài cho sơ đồ.
+- `anhnhandien.svg`: sơ đồ draw.io do người biên soạn cung cấp, có ảnh raster nhúng sẵn. Bản `.pdf` được xuất bằng Chrome headless với khổ trang 1110×575 px, lề 0, giữ cả chữ trong `foreignObject`; ngày 30/12/2026 sửa nhãn biển P.131a, nhóm P.111 và lỗi chính tả, giữ nguyên các ảnh. Chưa xác minh nguồn gốc các ảnh nhúng, nên không gán nguồn bên ngoài cho sơ đồ.
 
 ## Cách sinh lại
 
