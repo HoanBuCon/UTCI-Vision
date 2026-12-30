@@ -193,7 +193,7 @@ def fig_system():
     d.image(xs[2] + 10, y2 + BH + 14, 62, 62, QUAL / "ocr_value_region_0.jpg", border=CV_C)
     d.text(xs[2] + 80, y2 + BH + 24, 110, 40, "giá trị đọc được:<br><b>40 km/h</b>", 12, align="left")
     d.image(815, y2 + BH + 14, 110, 62, QUAL / "ocr_result.jpg", border=INK)
-    d.text(xs[0], y2 + BH + 8, BW, 30, "bật lại khi cần<br>ít báo nhầm (E2)", 11, italic=True, color=MUTED)
+    d.text(xs[0], y2 + BH + 8, BW, 30, "bật lại khi cần<br>ít báo nhầm", 11, italic=True, color=MUTED)
     d.text(xs[1], y2 + BH + 8, BW, 30, "ảnh tĩnh: bỏ qua; video:<br>tác vụ nền theo từng vết", 11, italic=True, color=MUTED)
 
     d.legend(20, 540, [("tag", "CV xử lý ảnh / đặc trưng thủ công", CV_C), ("tag", "DL học sâu", DL_C),
@@ -228,7 +228,7 @@ def fig_cv():
     d.image(910, 168, 88, 50, QUAL / "cv_result.jpg", border=INK)
     d.text(905, 222, 95, 32, "3 biển: lớp<br>+ độ tin cậy", 11, italic=True, color=MUTED)
     d.line(xs[3] + BW, Y + BH / 2, 910, Y + BH / 2)
-    sf = d.box(xs[2], 268, BW, 50, "SIFT + BoVW", "từ điển 256 · đối chứng (E8)", dashed=True, title_size=13)
+    sf = d.box(xs[2], 268, BW, 50, "SIFT + BoVW", "từ điển 256 · đối chứng", dashed=True, title_size=13)
     d.edge(sf, s, style=f"dashed=1;strokeColor={OPT};", exit=(1, 0.5), entry=(0.5, 1))
     d.text(xs[0], 272, 330, 40, "huấn luyện SVM: 15 449 mẫu train (6 000 nền)<br>chọn C = 10 trên val", 12, italic=True,
            color=MUTED, align="left")
@@ -279,7 +279,7 @@ def fig_data():
             st = f"html=1;fillColor={c};strokeColor={'#9e9e9e' if c == '#ffffff' else '#ffffff'};"
             d.vertex(xs[k], yy, widths[k], 30, "", st)
         d.text(xs["val"], yy, widths["val"], 30, note, 10.5, color="#ffffff" if cols[1] != "#ffffff" else INK, bold=True)
-    d.text(xs["test"] - 30, 380, widths["test"] + 40, 36, "+ bản làm tối / nhiễu / mờ<br>(T4, E4)", 11, italic=True,
+    d.text(xs["test"] - 30, 380, widths["test"] + 40, 36, "+ bản làm tối / nhiễu / mờ<br>(ảnh xấu)", 11, italic=True,
            color=MUTED)
     d.text(xs["train"], 380, widths["train"], 36, "không ảnh nào của cùng một cụm cảnh nằm ở hai tập", 11, italic=True,
            color=MUTED)

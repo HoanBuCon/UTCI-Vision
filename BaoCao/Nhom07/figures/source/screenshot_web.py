@@ -29,7 +29,7 @@ CLICK_RUN = "document.querySelector('button.btn-primary') && document.querySelec
 SHOTS = [
     ("web_eda", "/data", 1500, [], 4),
     ("web_pipeline", "/pipeline", 1900, [CLICK_SAMPLE.format(t="Biển có số 1")], 12),
-    ("web_dl", "/demo/dl", 1250, [CLICK_SAMPLE.format(t="Nhiều biển nhỏ 1"), CLICK_RUN], 12),
+    ("web_dl", "/demo/dl", 1500, [CLICK_SAMPLE.format(t="Biển có số 2")] + [CLICK_RUN] * 6, 12),
     ("web_cv", "/demo/traditional", 1700, [CLICK_SAMPLE.format(t="Nhiều loại biển 2"), CLICK_RUN], 12),
     ("web_compare", "/compare", 1500, [CLICK_SAMPLE.format(t="Nhiều biển 1"), CLICK_RUN], 15),
     ("web_results", "/results", 1500, [], 4),

@@ -11,7 +11,7 @@ Mã nguồn được công bố tại \url{https://gitlab.com/hoanbucon/utci-vis
 \caption{Cấu trúc mã nguồn}
 \label{tab:code_structure}
 \footnotesize
-\begin{tabularx}{\textwidth}{|>{\ttfamily\raggedright\arraybackslash}p{6.1cm}|X|}
+\begin{tabularx}{\textwidth}{|>{\ttfamily\raggedright\arraybackslash}p{6.7cm}|X|}
 \toprule
 \textbf{\normalfont Tệp / thư mục} & \textbf{Chức năng} \\
 \midrule
@@ -26,11 +26,11 @@ api/ & FastAPI: ảnh, video nền, WebSocket, so sánh, ảnh mẫu \\ \hline
 evaluation/ & Ghép dự đoán, mAP, bootstrap, Wilson, ảnh xấu giả lập \\ \hline
 configs/*.yaml & Cấu hình lớp (QCVN), dữ liệu, YOLO, pipeline, bộ xác minh, OCR, pipeline truyền thống \\ \hline
 scripts/data.py, eda.py & Kiểm tra, tìm ảnh gần trùng, chia theo cụm, đóng gói; phân tích dữ liệu \\ \hline
-scripts/analyze\_run.py & Đánh giá S1: CI bootstrap, theo kích thước, lớp, mức tương đồng \\ \hline
-scripts/verifier\_feasibility.py & T0, T1 \\ \hline
-scripts/compare\_traditional\_dl.py & E8 \\ \hline
-scripts/enhance\_robustness.py & T4 \\ \hline
-scripts/evaluate.py & E1, E2 (\texttt{--ablation}), E4 (\texttt{--degrade dark}), T3 (\texttt{small}), tốc độ \\ \hline
+scripts/analyze\_run.py & Đánh giá YOLO11s: CI bootstrap, theo kích thước, lớp, mức tương đồng \\ \hline
+scripts/verifier\_feasibility.py & Tính khả thi của bộ xác minh: phân tích lỗi và so sánh các tập đặc trưng \\ \hline
+scripts/compare\_traditional\_dl.py & So sánh HOG + SVM, SIFT + SVM với YOLO11s ở khâu phân loại \\ \hline
+scripts/enhance\_robustness.py & Tăng cường ảnh trên ảnh tối, nhiễu, mờ \\ \hline
+scripts/evaluate.py & Hệ thống đầy đủ; đóng góp từng khâu (\texttt{--ablation}); ảnh tối (\texttt{--degrade dark}); biển nhỏ (\texttt{small}); tốc độ \\ \hline
 scripts/train\_hog\_svm.py, fit\_verifier.py & Huấn luyện SVM của pipeline đối chứng và bộ xác minh \\ \hline
 notebooks/train/ & Ba notebook tinh chỉnh YOLO11 (máy cá nhân, Colab, Kaggle) \\ \hline
 web/ & Giao diện React + TypeScript \\ \hline

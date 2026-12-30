@@ -245,12 +245,12 @@ Tối ưu & AdamW, tốc độ học ban đầu $0{,}001$, lịch cosine, 3 epoc
 Tăng cường dữ liệu & Mặc định của thư viện; tắt lật ngang (tránh đổi nghĩa biển trái--phải); tắt mosaic ở 15 epoch cuối \\ \hline
 Chọn trọng số & Epoch có mAP@50:95 cao nhất trên tập xác thực \\ \hline
 Môi trường & Google Colab, Tesla T4; Ultralytics 8.4.183; 2 giờ 52 phút \\ \hline
-Suy luận & 1280 px (chọn theo thí nghiệm T3), ngưỡng điểm $0{,}25$, NMS với IoU $0{,}5$, FP16 trên GPU \\
+Suy luận & 1280 px (chọn theo thí nghiệm về biển nhỏ, Mục~\ref{sec:t3}), ngưỡng điểm $0{,}25$, NMS với IoU $0{,}5$, FP16 trên GPU \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Mô hình được huấn luyện ở 960 px nhưng suy luận ở 1280 px. Phóng to ảnh khi suy luận làm biển nhỏ chiếm nhiều điểm ảnh hơn trên bản đồ đặc trưng mà không cần huấn luyện lại; thí nghiệm T3 (Mục~\ref{sec:t3}) cho thấy cách này tăng recall biển nhỏ mà không giảm precision. Hệ thống cũng có tuỳ chọn cắt ô $640\times640$ chồng lấn theo ý tưởng SAHI~\cite{akyon2022sahi} cho ảnh độ phân giải cao.
+Mô hình được huấn luyện ở 960 px nhưng suy luận ở 1280 px. Phóng to ảnh khi suy luận làm biển nhỏ chiếm nhiều điểm ảnh hơn trên bản đồ đặc trưng mà không cần huấn luyện lại; thí nghiệm so sánh các độ phân giải suy luận (Mục~\ref{sec:t3}) cho thấy cách này tăng recall biển nhỏ mà không giảm precision. Hệ thống cũng có tuỳ chọn cắt ô $640\times640$ chồng lấn theo ý tưởng SAHI~\cite{akyon2022sahi} cho ảnh độ phân giải cao.
 
 \subsection{Đọc chữ và giá trị số}
 Nhận dạng ký tự quang học (OCR) gồm bước tìm vùng chữ và bước nhận dạng nội dung (Hình~\ref{fig:ocr_basic}). Hệ thống tách hai bước theo hai loại phương pháp: vùng chữ được cắt bằng xử lý ảnh [CV], nội dung được đọc bằng VietOCR với cấu hình VGG-Transformer (trích đặc trưng VGG, giải mã Transformer) [DL]~\cite{vietocr_repo}.
@@ -292,7 +292,7 @@ Gamma tự động đưa độ sáng trung bình về $0{,}5$:
  I'(x,y)=255\left(\frac{I(x,y)}{255}\right)^{1/\gamma}.
  \label{eq:gamma}
 \end{equation}
-Với ảnh tối ($\mu_V<0{,}5$) ta có $\gamma>1$, nên số mũ $1/\gamma<1$ làm sáng ảnh. CLAHE~\cite{zuiderveld1994clahe} được áp trên kênh L của không gian Lab (giới hạn tương phản 2,0, lưới $8\times8$), tăng tương phản cục bộ mà không làm lệch màu đỏ, xanh, vàng của biển. Lọc song phương~\cite{tomasi1998bilateral} (đường kính 5, $\sigma_{\text{màu}}=\sigma_{\text{không gian}}=50$) giảm nhiễu nhưng giữ biên. Thiết kế ``chỉ tăng cường khi cần'' xuất phát từ quan sát rằng áp dụng mọi phép cho mọi ảnh có thể làm hại ảnh tốt hoặc ảnh nhiễu; thí nghiệm T4 (Mục~\ref{sec:t4}) kiểm chứng điều này.
+Với ảnh tối ($\mu_V<0{,}5$) ta có $\gamma>1$, nên số mũ $1/\gamma<1$ làm sáng ảnh. CLAHE~\cite{zuiderveld1994clahe} được áp trên kênh L của không gian Lab (giới hạn tương phản 2,0, lưới $8\times8$), tăng tương phản cục bộ mà không làm lệch màu đỏ, xanh, vàng của biển. Lọc song phương~\cite{tomasi1998bilateral} (đường kính 5, $\sigma_{\text{màu}}=\sigma_{\text{không gian}}=50$) giảm nhiễu nhưng giữ biên. Thiết kế ``chỉ tăng cường khi cần'' xuất phát từ quan sát rằng áp dụng mọi phép cho mọi ảnh có thể làm hại ảnh tốt hoặc ảnh nhiễu; thí nghiệm trên ảnh tối, nhiễu và mờ (Mục~\ref{sec:t4}) kiểm chứng điều này.
 
 \subsection{Pipeline đối chứng: màu, hình dạng, HOG và SVM}
 \label{sec:cv_pipeline}
@@ -326,7 +326,7 @@ Viền đỏ của biển cấm là một vòng rỗng nên độ tròn của ch
 \fignote{Vùng thứ nhất ở (d) là áo đỏ bị nhận nhầm thành ``Cấm đỗ xe'' với xác suất 0,50 --- một dạng báo động giả điển hình của hướng màu--hình dạng.}
 \end{figure}
 
-\paragraph{SIFT kết hợp túi từ thị giác (đối chứng âm).} Để kiểm chứng việc chọn HOG, nhóm cài thêm SIFT~\cite{lowe2004sift} trên vùng biển phóng về $64\times64$, lượng tử hoá thành từ điển 256 từ bằng k-means (MiniBatch) và biểu diễn mỗi vùng bằng histogram từ, sau đó dùng cùng SVM. Biển báo có ít kết cấu, nên dự kiến SIFT sẽ kém HOG; thí nghiệm E8 kiểm chứng dự kiến này.
+\paragraph{SIFT kết hợp túi từ thị giác (đối chứng âm).} Để kiểm chứng việc chọn HOG, nhóm cài thêm SIFT~\cite{lowe2004sift} trên vùng biển phóng về $64\times64$, lượng tử hoá thành từ điển 256 từ bằng k-means (MiniBatch) và biểu diễn mỗi vùng bằng histogram từ, sau đó dùng cùng SVM. Biển báo có ít kết cấu, nên dự kiến SIFT sẽ kém HOG; thí nghiệm so sánh các bộ phân loại (Mục~\ref{sec:e8}) kiểm chứng dự kiến này.
 
 \subsection{Bộ xác minh}
 \label{sec:verifier}
@@ -336,7 +336,7 @@ Bộ xác minh đánh giá lại một phát hiện của YOLO bằng đặc tr�
  q_j=g_{\psi}(z_j).
  \label{eq:verifier_problem}
 \end{equation}
-Hàm $\varphi$ trích vector $z_j$ gồm ngữ cảnh YOLO (điểm, lớp, kích thước, vị trí), tỉ lệ màu HSV, đặc trưng hình học, bảy moment Hu~\cite{hu1962moments} và HOG giảm chiều bằng PCA (16 thành phần); $g_\psi$ là LightGBM~\cite{ke2017lightgbm} (400 cây, tốc độ học $0{,}05$, 31 lá, cân bằng lớp) kèm hiệu chỉnh xác suất isotonic. Nhãn huấn luyện lấy từ các phát hiện của YOLO trên tập xác thực với ngưỡng thấp $0{,}10$: phát hiện đúng lớp và có IoU $\ge0{,}5$ với một biển thật là mẫu dương, còn lại là mẫu âm. Thí nghiệm T1 cho thấy bộ xác minh không vượt được điểm tin cậy của chính YOLO, nên khâu này được tắt mặc định (Mục~\ref{sec:t1}).
+Hàm $\varphi$ trích vector $z_j$ gồm ngữ cảnh YOLO (điểm, lớp, kích thước, vị trí), tỉ lệ màu HSV, đặc trưng hình học, bảy moment Hu~\cite{hu1962moments} và HOG giảm chiều bằng PCA (16 thành phần); $g_\psi$ là LightGBM~\cite{ke2017lightgbm} (400 cây, tốc độ học $0{,}05$, 31 lá, cân bằng lớp) kèm hiệu chỉnh xác suất isotonic. Nhãn huấn luyện lấy từ các phát hiện của YOLO trên tập xác thực với ngưỡng thấp $0{,}10$: phát hiện đúng lớp và có IoU $\ge0{,}5$ với một biển thật là mẫu dương, còn lại là mẫu âm. Thí nghiệm so sánh các tập đặc trưng cho thấy bộ xác minh không vượt được điểm tin cậy của chính YOLO, nên khâu này được tắt mặc định (Mục~\ref{sec:t1}).
 
 \subsection{Theo vết và tổng hợp nhãn}
 Theo vết liên kết các phát hiện của cùng một biển qua nhiều khung hình theo cách của SORT~\cite{bewley2016sort}. Bộ lọc Kalman~\cite{kalman1960filter} ước lượng trạng thái 8 chiều (SORT gốc dùng 7 chiều với tỉ lệ khung cố định) gồm tâm $(c_x,c_y)$, kích thước $(w,h)$ của khung và vận tốc biến đổi của bốn đại lượng này trên ảnh; bước dự đoán ước lượng vị trí ở khung tiếp theo, bước cập nhật kết hợp dự đoán với phát hiện mới. Phát hiện mới được ghép với vết đang có bằng thuật toán Hungarian~\cite{kuhn1955hungarian} sao cho tổng IoU giữa khung dự đoán và khung phát hiện lớn nhất; cặp có IoU dưới $0{,}3$ bị loại.
@@ -390,16 +390,16 @@ Bảng~\ref{tab:experiments} liệt kê các thí nghiệm, câu hỏi mỗi th�
 \caption{Danh sách thí nghiệm}
 \label{tab:experiments}
 \small
-\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.1cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.4cm}|>{\centering\arraybackslash}p{1.5cm}|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.4cm}|>{\centering\arraybackslash}p{1.2cm}|}
 \toprule
-\textbf{Mã} & \textbf{Câu hỏi} & \textbf{Thiết kế} & \textbf{Mục} \\
+\textbf{Thí nghiệm} & \textbf{Câu hỏi} & \textbf{Thiết kế} & \textbf{Mục} \\
 \midrule
-S1 & YOLO11s học tốt đến đâu trên dữ liệu cùng nguồn? & Huấn luyện 960 px; mAP, CI bootstrap, theo lớp, kích thước, tương đồng & \ref{sec:baseline} \\ \hline
-T0, T1 & Đặc trưng thủ công có giúp loại phát hiện sai của YOLO? & Ablation tập đặc trưng của bộ xác minh; P ở cùng recall & \ref{sec:t1} \\ \hline
-T3 & Tăng recall biển nhỏ mà không huấn luyện lại? & Suy luận 960 / 1280 / cắt ô 640 & \ref{sec:t3} \\ \hline
-T4, E4 & Tăng cường thích nghi có giúp khi ảnh xấu? & Ảnh tối, nhiễu, mờ; không xử lý / thích nghi / luôn áp & \ref{sec:t4} \\ \hline
-E8 & Đặc trưng thủ công + SVM so với YOLO ở phân loại? & Cùng 2\,017 biển; theo kích thước; ghép cặp & \ref{sec:e8} \\ \hline
-E1, E2 & Hệ thống mặc định đạt bao nhiêu; mỗi khâu đóng góp gì? & Cấu hình mặc định; ablation bật từng khâu & \ref{sec:e1} \\
+Huấn luyện YOLO11s & YOLO11s học tốt đến đâu trên dữ liệu cùng nguồn? & Huấn luyện 960 px; mAP, CI bootstrap, theo lớp, kích thước, tương đồng & \ref{sec:baseline} \\ \hline
+Bộ xác minh & Đặc trưng thủ công có giúp loại phát hiện sai của YOLO? & Ablation tập đặc trưng của bộ xác minh; P ở cùng recall & \ref{sec:t1} \\ \hline
+Biển nhỏ & Tăng recall biển nhỏ mà không huấn luyện lại? & Suy luận 960 / 1280 / cắt ô 640 & \ref{sec:t3} \\ \hline
+Tăng cường ảnh & Tăng cường thích nghi có giúp khi ảnh xấu? & Ảnh tối, nhiễu, mờ; không xử lý / thích nghi / luôn áp & \ref{sec:t4} \\ \hline
+So sánh bộ phân loại & Đặc trưng thủ công + SVM so với YOLO ở phân loại? & Cùng 2\,017 biển; theo kích thước; ghép cặp & \ref{sec:e8} \\ \hline
+Hệ thống đầy đủ & Hệ thống mặc định đạt bao nhiêu; mỗi khâu đóng góp gì? & Cấu hình mặc định; ablation bật từng khâu & \ref{sec:e1} \\
 \bottomrule
 \end{tabularx}
 \end{table}

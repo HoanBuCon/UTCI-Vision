@@ -106,7 +106,7 @@ Dù dữ liệu được chia theo cụm và không ảnh kiểm thử nào gầ
 \fignote{Số ảnh / số biển: 243 / 667 (giống), 271 / 746 (trung bình), 265 / 604 (khác); 47 ảnh kiểm thử không có biển không được tính vào số ảnh.}
 \end{figure}
 
-\section{Biển nhỏ: độ phân giải suy luận và cắt ô (T3)}
+\section{Biển nhỏ: độ phân giải suy luận và cắt ô}
 \label{sec:t3}
 
 Vì không thể bổ sung dữ liệu, nhóm thử hai cách tăng recall biển nhỏ mà không cần huấn luyện lại: tăng kích thước ảnh khi suy luận lên 1280 px và cắt ảnh thành các ô 640 px chồng lấn theo kiểu SAHI~\cite{akyon2022sahi}. Kết quả ở Bảng~\ref{tab:t3} và Hình~\ref{fig:t3}.
@@ -139,7 +139,7 @@ Suy luận ở 1280 px tăng recall biển dưới 16~px thêm 10,3 điểm (0,6
 
 Vì các số liệu trên được đo trên tập kiểm thử, nhóm đo lại trên tập xác thực (853 ảnh, 2\,009 biển) để kiểm tra lựa chọn này. So với 960 px, suy luận ở 1280 px tăng recall biển dưới 16~px từ 0,613 lên 0,672, precision từ 0,864 lên 0,869 và $F_1$ từ 0,879 lên 0,888; cắt ô vẫn cho recall cao nhất nhưng precision chỉ đạt 0,745. Hai tập cho cùng một kết luận.
 
-\section{Tăng cường ảnh khi điều kiện xấu (T4, E4)}
+\section{Tăng cường ảnh khi điều kiện xấu}
 \label{sec:t4}
 
 826 ảnh kiểm thử được làm xấu nhân tạo rồi đưa qua YOLO11s (960 px) theo ba chế độ: không xử lý, tăng cường thích nghi của hệ thống (Mục~\ref{sec:enhance}) và luôn áp gamma + CLAHE cho mọi ảnh (đối chứng). Bảng~\ref{tab:t4} cho kết quả kèm CI bootstrap ghép cặp 1\,000 lần theo ảnh.
@@ -176,7 +176,7 @@ Ba nhận xét rút ra từ Bảng~\ref{tab:t4} và Hình~\ref{fig:t4}:
  \item Hạn chế. Ngưỡng tối $\mu_V<0{,}30$ bỏ sót 20--32\% ảnh đã làm tối, nên chế độ thích nghi kém hơn ``luôn áp'' trên ảnh tối. Phương sai Laplacian không phân biệt được nhiễu Gauss với chi tiết thật như tán lá, nên lọc song phương chưa được kích hoạt trong thí nghiệm này; chưa có bằng chứng về tác dụng khử nhiễu.
 \end{enumerate}
 
-Khi đưa vào hệ thống đầy đủ (E4, suy luận 1280 px, ảnh tối $\gamma$ 2,5), hệ thống đạt precision 0,884, recall 0,866 và $F_1$ 0,875. Hình~\ref{fig:dark} minh hoạ trên một ảnh làm tối $\gamma$ 3,5: sau khi bộ đánh giá chất lượng chọn gamma và CLAHE ($\mu_V=0{,}14$), YOLO11s tìm thêm các biển ở mép phải ảnh mà ảnh tối bỏ sót.
+Khi đưa vào hệ thống đầy đủ (suy luận 1280 px, ảnh tối $\gamma$ 2,5), hệ thống đạt precision 0,884, recall 0,866 và $F_1$ 0,875. Hình~\ref{fig:dark} minh hoạ trên một ảnh làm tối $\gamma$ 3,5: sau khi bộ đánh giá chất lượng chọn gamma và CLAHE ($\mu_V=0{,}14$), YOLO11s tìm thêm các biển ở mép phải ảnh mà ảnh tối bỏ sót.
 
 \begin{figure}[H]
 \centering
@@ -185,11 +185,11 @@ Khi đưa vào hệ thống đầy đủ (E4, suy luận 1280 px, ảnh tối $\
 \label{fig:dark}
 \end{figure}
 
-\section{So sánh đặc trưng thủ công và học sâu (E8)}
+\section{So sánh đặc trưng thủ công và học sâu}
 \label{sec:e8}
 
 \subsection{Thiết kế so sánh}
-Theo cách tách đánh giá của GTSRB và GTSDB~\cite{stallkamp2012gtsrb,houben2013gtsdb}, thí nghiệm E8 so sánh riêng khâu \textit{phân loại} trên cùng 2\,017 biển kiểm thử. Các phương pháp truyền thống (HOG + SVM, HOG + màu + SVM, SIFT-BoVW + SVM) được huấn luyện trên 9\,449 vùng biển của tập huấn luyện, chọn $C$ trên 2\,009 vùng của tập xác thực và được \textit{cho sẵn vị trí biển} (vùng cắt từ nhãn thật, nới 10\%). YOLO11s phải tự tìm biển: lớp của nó là lớp của dự đoán có điểm cao nhất với IoU $\ge0{,}5$; nếu không có thì tính là sai. Vì phương pháp truyền thống có lợi thế được cho vị trí, phép so sánh công bằng là trên 1\,956 biển mà YOLO tìm thấy (cùng tập mẫu cho mọi phương pháp).
+Theo cách tách đánh giá của GTSRB và GTSDB~\cite{stallkamp2012gtsrb,houben2013gtsdb}, thí nghiệm này so sánh riêng khâu \textit{phân loại} trên cùng 2\,017 biển kiểm thử. Các phương pháp truyền thống (HOG + SVM, HOG + màu + SVM, SIFT-BoVW + SVM) được huấn luyện trên 9\,449 vùng biển của tập huấn luyện, chọn $C$ trên 2\,009 vùng của tập xác thực và được \textit{cho sẵn vị trí biển} (vùng cắt từ nhãn thật, nới 10\%). YOLO11s phải tự tìm biển: lớp của nó là lớp của dự đoán có điểm cao nhất với IoU $\ge0{,}5$; nếu không có thì tính là sai. Vì phương pháp truyền thống có lợi thế được cho vị trí, phép so sánh công bằng là trên 1\,956 biển mà YOLO tìm thấy (cùng tập mẫu cho mọi phương pháp).
 
 \subsection{Kết quả}
 
@@ -230,14 +230,14 @@ YOLO11s & 0,924 (0,912--0,935) & 0,917 & 0,953 & 22$^{*}$ \\
 Từ Bảng~\ref{tab:e8}, Hình~\ref{fig:e8} và Hình~\ref{fig:e8_paired}:
 \begin{enumerate}
  \item Đặc trưng thủ công cạnh tranh được ở khâu phân loại. HOG + màu + SVM chỉ kém YOLO11s 1,4 điểm accuracy tổng. Thêm histogram màu HSV vào HOG tăng 2,2 điểm: màu là thông tin quy chuẩn mà HOG trên ảnh xám bỏ qua. Kết quả 91,0\% cùng mức với HOG-SVM trên GTSRB (89,65--91,25\%~\cite{vieira2025hogsvm}), dù không so sánh trực tiếp được vì khác dữ liệu.
- \item Với biển nhỏ, điểm yếu của YOLO là tìm biển, không phải phân loại. YOLO bỏ sót 15,5\% số biển dưới 16~px. Tỉ lệ này thấp hơn mức 32,8\% ở Bảng~\ref{tab:size_s1} vì E8 xét mọi dự đoán có điểm từ 0,001 trên tập kiểm thử, còn Bảng~\ref{tab:size_s1} dùng ngưỡng hiển thị 0,25 trên cả tập xác thực và tập kiểm thử. Trên các biển nhỏ mà YOLO tìm thấy, hai phương pháp ngang nhau: chênh lệch $+2{,}0$ điểm, CI 95\% từ $-2{,}6$ đến $+6{,}6$. Khi được cho vị trí, HOG + màu đúng 81,2\% số biển nhỏ, so với 70,6\% của YOLO (tính cả biển bỏ sót).
+ \item Với biển nhỏ, điểm yếu của YOLO là tìm biển, không phải phân loại. YOLO bỏ sót 15,5\% số biển dưới 16~px. Tỉ lệ này thấp hơn mức 32,8\% ở Bảng~\ref{tab:size_s1} vì thí nghiệm này xét mọi dự đoán có điểm từ 0,001 trên tập kiểm thử, còn Bảng~\ref{tab:size_s1} dùng ngưỡng hiển thị 0,25 trên cả tập xác thực và tập kiểm thử. Trên các biển nhỏ mà YOLO tìm thấy, hai phương pháp ngang nhau: chênh lệch $+2{,}0$ điểm, CI 95\% từ $-2{,}6$ đến $+6{,}6$. Khi được cho vị trí, HOG + màu đúng 81,2\% số biển nhỏ, so với 70,6\% của YOLO (tính cả biển bỏ sót).
  \item Biển lớn là nơi đặc trưng thủ công thua rõ nhất ($-10{,}4$ điểm, CI từ $-14{,}3$ đến $-7{,}3$). Thu vùng về $32\times32$ làm mất chi tiết của biển chỉ dẫn và biển có chữ, trong khi CNN học đặc trưng ở nhiều tỉ lệ.
  \item SIFT không phù hợp với biển báo. SIFT-BoVW kém HOG 17,7 điểm. Số điểm SIFT trung vị chỉ là 1 với biển dưới 16~px (93\% số biển có dưới 5 điểm), 8 với biển 16--32~px và 74 với biển từ 64~px. Biển báo là vùng phẳng với ký hiệu đơn giản, ít điểm góc và kết cấu, nên điểm khoá chủ yếu nằm trên viền tròn chung của nhiều lớp.
  \item Đặc trưng thủ công rẻ (1,6--2,7 ms mỗi vùng trên CPU) nhưng cần một bước định vị riêng --- chính là phần YOLO làm tốt.
 \end{enumerate}
 
 \subsection{So sánh hai hệ thống trên cùng ảnh}
-Khác với E8, Hình~\ref{fig:qualitative} so sánh \textit{toàn bộ} hai hệ thống, gồm cả bước định vị: YOLO11s và pipeline đối chứng (màu + hình dạng + HOG + SVM). Trên ảnh có 16 biển được gán nhãn (hàng đầu), YOLO11s trả 22 phát hiện, còn pipeline truyền thống chỉ trả 8; số phát hiện của YOLO lớn hơn số nhãn vì có cả biển ở xa không được gán nhãn và một số phát hiện trùng. Pipeline truyền thống gộp các biển cùng màu đứng sát nhau thành một vùng, bỏ sót biển chỉ dẫn nhiều màu và biển rất nhỏ, và báo nhầm trên vùng đỏ như áo người đi xe máy (hàng giữa). Khi YOLO11s cung cấp vị trí, HOG + màu + SVM đồng ý với YOLO ở 14/22 biển của ảnh hàng đầu. Như vậy, trong hệ thống truyền thống, bước định vị bằng màu--hình dạng mới là nút thắt, không phải bước phân loại.
+Khác với phép so sánh riêng khâu phân loại ở trên, Hình~\ref{fig:qualitative} so sánh \textit{toàn bộ} hai hệ thống, gồm cả bước định vị: YOLO11s và pipeline đối chứng (màu + hình dạng + HOG + SVM). Trên ảnh có 16 biển được gán nhãn (hàng đầu), YOLO11s trả 22 phát hiện, còn pipeline truyền thống chỉ trả 8; số phát hiện của YOLO lớn hơn số nhãn vì có cả biển ở xa không được gán nhãn và một số phát hiện trùng. Pipeline truyền thống gộp các biển cùng màu đứng sát nhau thành một vùng, bỏ sót biển chỉ dẫn nhiều màu và biển rất nhỏ, và báo nhầm trên vùng đỏ như áo người đi xe máy (hàng giữa). Khi YOLO11s cung cấp vị trí, HOG + màu + SVM đồng ý với YOLO ở 14/22 biển của ảnh hàng đầu. Như vậy, trong hệ thống truyền thống, bước định vị bằng màu--hình dạng mới là nút thắt, không phải bước phân loại.
 
 \begin{figure}[H]
 \centering
@@ -247,10 +247,10 @@ Khác với E8, Hình~\ref{fig:qualitative} so sánh \textit{toàn bộ} hai h�
 \fignote{Cùng ảnh đầu vào, cùng khâu tăng cường thích nghi; số biển là số phát hiện mà mỗi hệ thống trả về.}
 \end{figure}
 
-\section{Bộ xác minh bằng đặc trưng thủ công (T0, T1)}
+\section{Bộ xác minh bằng đặc trưng thủ công}
 \label{sec:t1}
 
-Thí nghiệm T0 cho thấy dư địa lý thuyết của bộ xác minh là lớn: 68--71\% phát hiện sai của YOLO11s là vùng nền (phần còn lại là sai lớp 21--25\% và định vị kém 4--8\%, tuỳ tập và ngưỡng) --- đúng loại lỗi mà màu và hình dạng có thể nhận ra. Tuy nhiên, chính điểm tin cậy của YOLO đã phân biệt phát hiện đúng và sai rất tốt (AUC 0,941). Thí nghiệm T1 học LightGBM trên phát hiện của tập xác thực với các tập đặc trưng khác nhau và đánh giá trên tập kiểm thử (Bảng~\ref{tab:t1}).
+Phân tích lỗi của YOLO11s cho thấy dư địa lý thuyết của bộ xác minh là lớn: 68--71\% phát hiện sai của YOLO11s là vùng nền (phần còn lại là sai lớp 21--25\% và định vị kém 4--8\%, tuỳ tập và ngưỡng) --- đúng loại lỗi mà màu và hình dạng có thể nhận ra. Tuy nhiên, chính điểm tin cậy của YOLO đã phân biệt phát hiện đúng và sai rất tốt (AUC 0,941). Thí nghiệm tiếp theo học LightGBM trên phát hiện của tập xác thực với các tập đặc trưng khác nhau và đánh giá trên tập kiểm thử (Bảng~\ref{tab:t1}).
 
 \begin{table}[H]
 \centering
@@ -274,14 +274,14 @@ Chỉ đặc trưng thủ công (không có điểm YOLO) & 0,856 & 0,832 & 0,84
 
 Ở cùng recall với YOLO, chênh lệch precision của bộ xác minh đầy đủ là $+0{,}005$ với CI 95\% từ $-0{,}012$ đến $+0{,}022$, tức không có ý nghĩa thống kê; mục tiêu ban đầu là precision $\ge0{,}90$ không đạt. Đặc trưng thủ công có tín hiệu (AUC 0,856 khi đứng một mình, xa mức ngẫu nhiên 0,5) nhưng trùng lặp với thông tin mạng tích chập đã học: biển được YOLO cho điểm cao hầu như luôn có màu và hình dạng đúng. Bộ xác minh còn thiếu mẫu âm để học (chỉ khoảng 500 phát hiện sai trên tập xác thực so với 1\,828 phát hiện đúng), và không thể thêm ảnh nền khó vì dữ liệu đã đóng băng. Vì vậy, bộ xác minh được giữ như một kết quả ablation trung thực và tắt mặc định trong hệ thống.
 
-\section{Hệ thống đầy đủ (E1) và đóng góp của từng khâu (E2)}
+\section{Hệ thống đầy đủ và đóng góp của từng khâu}
 \label{sec:e1}
 
 Cấu hình mặc định sau các thí nghiệm là: tăng cường thích nghi bật, YOLO11s suy luận 1280 px, bộ xác minh tắt, đọc chữ bật. Bảng~\ref{tab:e1} cho kết quả của cấu hình này.
 
 \begin{table}[H]
 \centering
-\caption{Kết quả của hệ thống với cấu hình mặc định (E1)}
+\caption{Kết quả của hệ thống với cấu hình mặc định}
 \label{tab:e1}
 \small
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.1cm}|>{\centering\arraybackslash}p{1.1cm}|>{\centering\arraybackslash}p{1.1cm}|>{\centering\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{1.3cm}|}
@@ -314,7 +314,7 @@ YOLO11s & 0,861 & 0,893 & 0,877 & 0,634 & 0,905 & 0,813 & 0,856 \\ \hline
 \end{tabularx}
 \end{table}
 
-Tăng cường thích nghi không thay đổi kết quả trên ảnh thường (chỉ kích hoạt ở khoảng 3\% ảnh) và tăng recall 0,041 trên ảnh tối, khớp với T4. Bộ xác minh tăng precision 0,085 nhưng giảm recall 0,052, riêng biển dưới 16~px giảm 0,108; đây là sự dịch chuyển điểm vận hành, không phải cải thiện thật (T1 cho thấy ở cùng recall nó không hơn điểm YOLO). Bộ xác minh có thể bật lại trên giao diện khi người dùng ưu tiên ít báo nhầm hơn là tìm đủ biển.
+Tăng cường thích nghi không thay đổi kết quả trên ảnh thường (chỉ kích hoạt ở khoảng 3\% ảnh) và tăng recall 0,041 trên ảnh tối, khớp với kết quả ở Mục~\ref{sec:t4}. Bộ xác minh tăng precision 0,085 nhưng giảm recall 0,052, riêng biển dưới 16~px giảm 0,108; đây là sự dịch chuyển điểm vận hành, không phải cải thiện thật (Mục~\ref{sec:t1} cho thấy ở cùng recall nó không hơn điểm YOLO). Bộ xác minh có thể bật lại trên giao diện khi người dùng ưu tiên ít báo nhầm hơn là tìm đủ biển.
 
 Lưu ý: mAP tính trên \textit{đầu ra} của hệ thống (đã cắt ở ngưỡng $0{,}25$) là 0,869 (mAP@50) và 0,667 (mAP@50:95), thấp hơn mAP của mô hình ở Bảng~\ref{tab:baseline} vì đường precision--recall bị cắt ở ngưỡng hiển thị. Giá trị này chỉ dùng để so giữa các cấu hình, không dùng để so với mAP của các công trình khác.
 
@@ -368,8 +368,8 @@ Mô tả dữ liệu & Thống kê chia tập, 27 lớp, nhóm biển, kích th�
 Pipeline hệ thống & Sơ đồ tương tác của hai hệ thống; chạy một ảnh để xem chỉ số chất lượng, ảnh tăng cường, kết quả YOLO, vùng số và kết quả cuối \\ \hline
 Demo học sâu & Chọn ảnh mẫu hoặc tải ảnh; bật/tắt từng khâu (tăng cường, xác minh, cắt ô), đổi kích thước suy luận, mô phỏng ảnh tối, nhiễu, mờ; so sánh trước/sau; lịch sử các lần chạy; xuất JSON và ảnh \\ \hline
 Demo CV truyền thống & Từng bước: mặt nạ HSV, vùng ứng viên, kết quả; ảnh HOG, điểm SIFT và lớp SVM của từng ứng viên \\ \hline
-So sánh CV -- DL & Chạy hai hệ thống trên cùng ảnh; bảng phân loại của HOG + màu + SVM trên từng biển YOLO tìm thấy; biểu đồ E8 và T4 \\ \hline
-Kết quả thực nghiệm & Đường cong huấn luyện, CI 95\%, E1, E2, T3, kết quả theo lớp, theo mức tương đồng, sổ đăng ký thí nghiệm \\ \hline
+So sánh CV -- DL & Chạy hai hệ thống trên cùng ảnh; bảng phân loại của HOG + màu + SVM trên từng biển YOLO tìm thấy; biểu đồ so sánh khâu phân loại và biểu đồ recall trên ảnh xấu \\ \hline
+Kết quả thực nghiệm & Đường cong huấn luyện, CI 95\%, kết quả của hệ thống đầy đủ và từng khâu, kết quả với biển nhỏ, kết quả theo lớp, theo mức tương đồng, sổ đăng ký thí nghiệm \\ \hline
 Video, Webcam, Thư viện biển & Xử lý video nền có theo vết; webcam qua WebSocket; tra cứu 27 lớp theo QCVN \\
 \bottomrule
 \end{tabularx}
@@ -384,12 +384,12 @@ Hình~\ref{fig:web_pipeline} là trang Pipeline hệ thống khi chạy một �
 \label{fig:web_pipeline}
 \end{figure}
 
-Hình~\ref{fig:web_dl} là trang Demo học sâu với ảnh có nhiều biển nhỏ: người dùng chọn kích thước suy luận, bật/tắt từng khâu và mô phỏng điều kiện xấu; kết quả hiển thị danh sách biển theo nhóm, mã QCVN và thời gian của từng khâu. Đây là cách trình diễn trực tiếp các thí nghiệm T3, T4 và E2.
+Hình~\ref{fig:web_dl} là trang Demo học sâu với ảnh có biển ghi số: người dùng chọn kích thước suy luận, bật/tắt từng khâu và mô phỏng điều kiện xấu; kết quả hiển thị danh sách biển theo nhóm, mã QCVN, giá trị đọc được (giới hạn tốc độ 40~km/h, giới hạn chiều cao 2~m) và thời gian của từng khâu. Đây là cách trình diễn trực tiếp các thí nghiệm về biển nhỏ (Mục~\ref{sec:t3}), tăng cường ảnh (Mục~\ref{sec:t4}) và đóng góp của từng khâu (Mục~\ref{sec:e1}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.86\textwidth]{figures/web_dl.jpg}
-\caption{Trang Demo học sâu: cấu hình pipeline và kết quả trên ảnh có nhiều biển nhỏ}
+\caption{Trang Demo học sâu: cấu hình pipeline và kết quả trên ảnh có biển ghi số}
 \label{fig:web_dl}
 \end{figure}
 
