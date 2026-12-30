@@ -14,6 +14,8 @@ x-api: &api
   volumes:
     - ./models:/app/models:ro       # trọng số fine-tune (models/current/), không đóng vào image
     - ./outputs:/app/outputs        # video đã xử lý (tự xoá sau 24 giờ)
+    - ./inputs:/app/inputs:ro       # ảnh / video demo đặt sẵn (trang Demo tự lấy, không cần tải lên)
+    - ./dataset/processed/v1/test/images:/app/dataset/processed/v1/test/images:ro  # ảnh mẫu demo (configs/samples.yaml)
   restart: unless-stopped
 
 services:

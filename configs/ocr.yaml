@@ -2,7 +2,8 @@
 reader:
   engine: vietocr            # vietocr | easyocr (chỉ để so sánh E5)
   config_name: vgg_transformer
-  weights: null              # null = tải trọng số pretrained; hoặc đường dẫn bản sao trên Drive/models
+  config_file: models/vietocr/vgg_transformer.yml   # bản sao cấu hình để chạy offline (tự tạo lần đầu)
+  weights: models/vietocr/vgg_transformer.pth   # bản sao local; không có thì tải pretrained từ vocr.vn
   device: auto
 best_frame:
   score: area_x_sharpness    # chọn frame tốt nhất trong track
@@ -13,7 +14,7 @@ value:                       # số trên biển has_value (km/h, m, T)
   valid_values:              # [regex] hợp lệ hoá kết quả theo đơn vị của lớp
     "km/h": [5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 100, 110, 120]
     "m": {min: 1.5, max: 6.0}
-    "T": {min: 1, max: 60}
+    "T": {min: 1, max: 60}       # chưa dùng: lớp Giới hạn trọng lượng đang gộp vào "Biển báo khác" (ADR-009)
 text:                        # chữ trên biển chính has_text
   min_crop_height: 60
   upscale: 3
@@ -25,5 +26,6 @@ sub_sign:                    # biển phụ: tấm chữ nhật sáng ngay dư�
   min_aspect: 1.2
   min_fill_white: 0.45
 postprocess:
-  lexicon: configs/ocr_lexicon.txt   # TODO(TV4): danh sách chữ hay gặp trên biển/biển phụ
+  lexicon: configs/ocr_lexicon.txt   # danh sách chữ hay gặp trên biển/biển phụ (TV4 bổ sung)
   min_similarity: 80                 # rapidfuzz score (0..100)
+  min_confidence: 0.75               # bỏ dòng VietOCR đọc với xác suất thấp (biển nhỏ / vùng không phải chữ)

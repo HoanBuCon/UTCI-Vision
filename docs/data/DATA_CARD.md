@@ -8,8 +8,8 @@
 | Tên | merge_Real-time Viet Nam Traffic Dtctn 2 (v1, xuất 2026-10-21) |
 | URL | https://universe.roboflow.com/nguyns-workspace-17a6o/merge_real-time-viet-nam-traffic-dtctn-2-a7emf |
 | Giấy phép | CC BY 4.0 — phải ghi nguồn trong báo cáo |
-| Gốc dữ liệu | Gộp Kaggle VN Traffic Sign + Zalo AI Challenge 2020 (theo repo tham khảo) |
-| Định dạng | YOLO (class cx cy w h, chuẩn hoá) · 32 lớp |
+| Gốc dữ liệu | Tác giả gộp Kaggle "Vietnam Traffic Signs" (maitam, CC BY-SA 4.0, ~3 000 ảnh / 52 lớp) + Zalo AI Challenge 2020 (~5 000 ảnh tự gán nhãn) → 32 lớp; nguồn: README của github.com/Secret350/Real-time-Traffic-Signs-Detection |
+| Định dạng | YOLO (class cx cy w h, chuẩn hoá) · 32 lớp gốc → 27 lớp mô hình sau gộp (ADR-009) |
 
 ## 2. Thống kê dữ liệu gốc (`python scripts/data.py audit --dedup`)
 | | train | valid | test |

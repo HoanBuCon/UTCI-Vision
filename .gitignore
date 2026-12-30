@@ -13,6 +13,7 @@ dataset/
 models/
 runs_out/
 outputs/
+inputs/
 reports/
 runs/
 *.pt
@@ -35,9 +36,22 @@ report/**/*.log
 report/**/*.out
 report/**/*.synctex.gz
 docs/export/
+*.zip
 
 # OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Bài báo tham khảo (PDF) — chỉ lưu local, danh mục ở docs/research/README.md
+docs/research/papers/
+
+dataset_traffic_sigh
+dataset_traffic_sigh.rar
+Nhom07
+report
+/BaoCao/Nhom07/guide.md
+
+# Tài liệu học/bảo vệ nội bộ (local)
+/TONG_HOP_DU_AN.md
