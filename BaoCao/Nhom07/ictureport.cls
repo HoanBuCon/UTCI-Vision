@@ -338,7 +338,7 @@
        {\fontsize{19}{25}\selectfont\bfseries HỌC PHẦN \courseTitle\par}}%
     \coverrow{1.0cm}{}%
     \coverrow[t]{0.8cm}{\hspace*{1cm}\fontsize{13}{16}\selectfont\bfseries Đề tài:\par}%
-    \coverrow{3.0cm}{\centering\fontsize{16}{24}\selectfont\bfseries \coverTitle\par}%
+    \coverrow[t]{3.0cm}{\vspace*{0.1cm}\centering\fontsize{16}{24}\selectfont\bfseries \coverTitle\par}%
     \coverrow[t]{1.0cm}{\fontsize{14}{21}\selectfont\bfseries\coverlabel{Tên nhóm:}{\groupName}}%
     \coverrow[t]{3.8cm}{\fontsize{14}{21}\selectfont\bfseries
        \coverlabel{Sinh viên thực hiện:}{\memberOne\leaderMark}
