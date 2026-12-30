@@ -73,7 +73,7 @@ function LiveCompare() {
           </div>
           <Card
             title="Phân loại trên từng biển YOLO tìm thấy"
-            note={`Cùng một vùng biển (do YOLO định vị), so lớp YOLO dự đoán với lớp HOG + màu + SVM dự đoán — tách riêng khâu phân loại khỏi khâu định vị, giống thí nghiệm E8. HOG + SVM mất ${res.classic_ms_per_box} ms / biển.`}
+            note={`Cùng một vùng biển (do YOLO định vị), so lớp YOLO dự đoán với lớp HOG + màu + SVM dự đoán — tách riêng khâu phân loại khỏi khâu định vị, giống thí nghiệm so sánh phân loại. HOG + SVM mất ${res.classic_ms_per_box} ms / biển.`}
           >
             {res.per_box.length ? (
               <>
@@ -122,7 +122,7 @@ function LiveCompare() {
   );
 }
 
-/** So sánh CV truyền thống và học sâu: demo trực tiếp + kết quả thí nghiệm E8 (phân loại), T4 (điều kiện xấu), SIFT. */
+/** So sánh CV truyền thống và học sâu: demo trực tiếp + kết quả thí nghiệm phân loại, điều kiện xấu, SIFT. */
 export default function ComparePage() {
   const { data } = useStatic<Results>("results");
   const { colors } = useTheme();
@@ -155,7 +155,7 @@ export default function ComparePage() {
           </div>
 
           <Card
-            title="E8 — Accuracy phân loại theo kích thước biển"
+            title="Accuracy phân loại theo kích thước biển"
             note="Cùng crop biển thật (GT) của tập test cho mọi phương pháp. Bộ phân loại truyền thống tốt nhất (HOG + màu + SVM) kém YOLO khoảng 1,4 điểm tổng thể; SIFT kém hẳn vì biển nhỏ có quá ít điểm đặc trưng."
           >
             <Legend items={METHODS.map((m) => ({ label: m, color: mColor[m] }))} />
@@ -206,7 +206,7 @@ export default function ComparePage() {
             </Card>
           </div>
 
-          <Card title="T4 — Recall của hệ thống khi ảnh xấu đi" note="Tăng cường thích nghi (CV truyền thống) giúp mô hình học sâu: ảnh rất tối recall 0,686 → 0,822 mà không cần huấn luyện lại. Luôn bật gamma + CLAHE thì hại ảnh nhiễu — vì vậy chỉ tăng cường khi bộ đánh giá chất lượng thấy cần.">
+          <Card title="Recall của hệ thống khi ảnh xấu đi" note="Tăng cường thích nghi (CV truyền thống) giúp mô hình học sâu: ảnh rất tối recall 0,686 → 0,822 mà không cần huấn luyện lại. Luôn bật gamma + CLAHE thì hại ảnh nhiễu — vì vậy chỉ tăng cường khi bộ đánh giá chất lượng thấy cần.">
             <Legend items={MODES.map((m, i) => ({ label: m, color: colors.series[i] }))} />
             <div className="chart">
               <ResponsiveContainer>
@@ -267,5 +267,5 @@ const QUALI: [string, string, string][] = [
   ["Dữ liệu huấn luyện", "Ít, huấn luyện vài phút trên CPU", "Cần GPU, ~2,9 giờ trên T4 (80 epoch)"],
   ["Tốc độ", "≈ 40 ms phân đoạn + vài ms / vùng trên CPU", "≈ 22 ms / ảnh 1280 trên GPU; ~1 s trên CPU Docker"],
   ["Giải thích được", "Cao: thấy mask màu, contour, ảnh HOG", "Thấp: cần công cụ riêng (Grad-CAM…)"],
-  ["Ảnh tối / nhiễu", "Ngưỡng HSV lệch khi ánh sáng đổi", "Giảm recall, khắc phục bằng tăng cường thích nghi (T4)"],
+  ["Ảnh tối / nhiễu", "Ngưỡng HSV lệch khi ánh sáng đổi", "Giảm recall, khắc phục bằng tăng cường thích nghi"],
 ];

@@ -70,7 +70,7 @@ export default function SettingsPanel({ fields = ALL, title = "Cấu hình pipel
                   label="Cắt ô (tiling)"
                   checked={s.tiled}
                   disabled={disabled || cv}
-                  title={dlOnly ?? "Chạy YOLO trên các ô 640 px chồng lấn — tăng recall biển nhỏ, giảm precision, chậm hơn (T3)"}
+                  title={dlOnly ?? "Chạy YOLO trên các ô 640 px chồng lấn — tăng recall biển nhỏ, giảm precision, chậm hơn"}
                   onChange={(v) => set({ tiled: v })}
                 />
               )}

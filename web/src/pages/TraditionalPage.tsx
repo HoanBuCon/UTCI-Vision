@@ -137,11 +137,11 @@ export default function TraditionalPage() {
               </div>
               <p className="card-note">
                 Hạn chế đã biết: biển cùng màu đứng sát nhau bị gộp thành một contour; biển chỉ dẫn nhiều màu / chữ trắng và biển rất nhỏ thường không thành ứng viên. Đây là lý do pipeline
-                truyền thống có recall thấp hơn YOLO dù bộ phân loại HOG + màu + SVM gần ngang YOLO khi được cho đúng vùng biển (E8).
+                truyền thống có recall thấp hơn YOLO dù bộ phân loại HOG + màu + SVM gần ngang YOLO khi được cho đúng vùng biển.
               </p>
             </Card>
           </div>
-          <Card title="4. Đặc trưng của từng ứng viên (tối đa 8 — vùng được nhận là biển trước)" note="HOG mô tả hướng gradient theo từng ô (ổn định với ánh sáng); SIFT cần nhiều chi tiết nên gần như không có điểm đặc trưng trên biển nhỏ — vì vậy SIFT-BoVW chỉ đạt 0,711 accuracy (E8).">
+          <Card title="4. Đặc trưng của từng ứng viên (tối đa 8 — vùng được nhận là biển trước)" note="HOG mô tả hướng gradient theo từng ô (ổn định với ánh sáng); SIFT cần nhiều chi tiết nên gần như không có điểm đặc trưng trên biển nhỏ — vì vậy SIFT-BoVW chỉ đạt 0,711 accuracy.">
             <div className="cands">
               {res.candidates
                 .filter((c) => c.crop)

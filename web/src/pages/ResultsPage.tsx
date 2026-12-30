@@ -84,8 +84,8 @@ export default function ResultsPage() {
       <div className="toc">
         {[
           ["huan-luyen", "Huấn luyện"],
-          ["he-thong", "Hệ thống (E1, E2)"],
-          ["bien-nho", "Biển nhỏ (T3)"],
+          ["he-thong", "Hệ thống"],
+          ["bien-nho", "Biển nhỏ"],
           ["theo-lop", "Theo lớp"],
           ["tuong-dong", "Độ tương đồng"],
           ["so-dang-ky", "Sổ đăng ký thí nghiệm"],
@@ -140,18 +140,18 @@ export default function ResultsPage() {
             </ResponsiveContainer>
           </div>
         </Card>
-        <Card title="E2 — Ablation từng khâu (960 px)" note="Bộ xác minh tăng precision 0,861 → 0,946 nhưng recall biển nhỏ giảm mạnh → tắt mặc định. Tăng cường không đổi kết quả ảnh thường (chỉ kích hoạt với ảnh tối).">
+        <Card title="Ablation từng khâu (960 px)" note="Bộ xác minh tăng precision 0,861 → 0,946 nhưng recall biển nhỏ giảm mạnh → tắt mặc định. Tăng cường không đổi kết quả ảnh thường (chỉ kích hoạt với ảnh tối).">
           <ConfigTable rows={data.e2} />
           {e1 && (
             <>
-              <h3 style={{ marginTop: 14 }}>E1 — Cấu hình mặc định cuối cùng</h3>
+              <h3 style={{ marginTop: 14 }}>Cấu hình mặc định cuối cùng</h3>
               <ConfigTable rows={data.e1} />
             </>
           )}
         </Card>
       </div>
 
-      <Card id="bien-nho" title="T3 — Recall theo kích thước biển với các cách suy luận" note="1280 px nâng recall biển < 16 px từ 0,634 lên 0,737 với precision không đổi (+3 ms). Cắt ô cho recall cao nhất nhưng precision chỉ 0,749 và chậm gấp 2,5 lần → chọn 1280 làm mặc định.">
+      <Card id="bien-nho" title="Recall theo kích thước biển với các cách suy luận" note="1280 px nâng recall biển < 16 px từ 0,634 lên 0,737 với precision không đổi (+3 ms). Cắt ô cho recall cao nhất nhưng precision chỉ 0,749 và chậm gấp 2,5 lần → chọn 1280 làm mặc định.">
         <Legend items={t3names.map((n, i) => ({ label: n, color: colors.series[i] }))} />
         <div className="chart">
           <ResponsiveContainer>

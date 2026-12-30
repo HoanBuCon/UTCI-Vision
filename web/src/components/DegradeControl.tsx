@@ -14,7 +14,7 @@ const RANGE: Record<Exclude<Degrade, null>, { min: number; max: number; step: nu
 
 export const NO_DEGRADE: DegradeValue = { kind: null, level: 0 };
 
-/** Mô phỏng điều kiện xấu trên máy chủ (giống thí nghiệm T4): tối, nhiễu, mờ chuyển động. */
+/** Mô phỏng điều kiện xấu trên máy chủ (giống thí nghiệm tăng cường ảnh): tối, nhiễu, mờ chuyển động. */
 export default function DegradeControl({ value, onChange }: { value: DegradeValue; onChange: (v: DegradeValue) => void }) {
   const r = value.kind ? RANGE[value.kind] : null;
   return (

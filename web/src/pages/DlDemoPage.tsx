@@ -89,7 +89,7 @@ export default function DlDemoPage() {
         />
       </Card>
       <SettingsPanel title="2. Cấu hình pipeline" />
-      <div className="row-flex" style={{ margin: "-6px 0 16px" }}>
+      <div className="row-flex" style={{ margin: "16px 0" }}>
         <button className="btn-primary" disabled={!picked || busy} onClick={() => run()}>
           <Icon name="play" size={16} /> Chạy lại
         </button>

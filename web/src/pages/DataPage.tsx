@@ -58,7 +58,7 @@ export default function DataPage() {
         desc={
           <>
             Bộ dữ liệu biển báo giao thông Việt Nam (Roboflow, CC BY 4.0) sau khi gộp nhãn và chia lại theo cụm ảnh gần trùng — phiên bản <code>processed/v1</code>{" "}
-            được khoá cho mọi thí nghiệm (C-08). Ảnh không được commit vào git (C-06).
+            được khoá cho mọi thí nghiệm. Ảnh không được commit vào git.
           </>
         }
       />
@@ -161,7 +161,7 @@ export default function DataPage() {
       </Card>
 
       <div className="grid g2" id="kich-thuoc">
-        <Card title="Phân bố kích thước biển (cạnh √(w·h), px)" note="Hơn một nửa số biển nhỏ hơn 32 px — lý do chọn suy luận ở 1280 px (T3) và là điểm yếu chung của cả hai phương pháp.">
+        <Card title="Phân bố kích thước biển (cạnh √(w·h), px)" note="Hơn một nửa số biển nhỏ hơn 32 px — lý do chọn suy luận ở 1280 px và là điểm yếu chung của cả hai phương pháp.">
           <div className="chart">
             <ResponsiveContainer>
               <BarChart data={data.size_hist} margin={{ right: 12 }}>
