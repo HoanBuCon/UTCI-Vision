@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn bảo vệ: hệ thống nhận diện biển báo giao thông</title>
+<style>
+@page { size: A5; margin: 11mm 12mm 12mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI"; color: #6b7280; } }
+body { font: 10pt/1.45 "Segoe UI", Arial, sans-serif; color: #1f2430; max-width: 40em; margin: 0 auto; }
+@media screen { body { padding: 1.5rem 1rem 4rem; font-size: 1rem; } }
+h1 { font-size: 18pt; line-height: 1.2; margin: 0 0 .25em; color: #17457a; }
+.phan { font-size: 15pt; line-height: 1.2; margin: 1.2em 0 .3em; padding-bottom: .2em; border-bottom: 2px solid #17457a; color: #17457a; break-after: avoid; }
+h2 { font-size: 13pt; line-height: 1.25; margin: 1.15em 0 .35em; color: #17457a; break-after: avoid; }
+h3 { font-size: 10.6pt; line-height: 1.3; margin: .8em 0 .15em; break-after: avoid; }
+p { margin: 0 0 .5em; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 .6em; padding-left: 1.3em; } li { margin-bottom: .2em; }
+figure { margin: .6em 0 .8em; break-inside: avoid; } figure img { width: 100%; height: auto; display: block; }
+figcaption { font-size: 8.8pt; line-height: 1.35; color: #4b5563; margin-top: .3em; }
+table { width: 100%; border-collapse: collapse; font-size: 9.1pt; line-height: 1.35; margin: .4em 0 .7em; break-inside: avoid; }
+th, td { text-align: left; vertical-align: top; padding: .28em .45em; border-bottom: 1px solid #d7dce3; } th { border-bottom: 1.5px solid #5b7ba0; }
+.chia { break-inside: auto; } .chia tr { break-inside: avoid; } .sang { break-before: page; }
+.so td:not(:first-child), .so th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.nho { background: #eaf1f9; padding: .55em .8em; border-radius: 5px; margin: .7em 0; break-inside: avoid; } .nho p, .nho ol, .nho ul { margin-bottom: 0; } .nho h3 { margin-top: 0; }
+.mo { color: #4b5563; }
+.ct { text-align: center; font-size: 10.5pt; margin: .4em 0 .6em; }
+.qa { padding-left: 1.7em; } .qa li { break-inside: avoid; margin-bottom: .45em; } .qa li > b:first-child { display: block; color: #17457a; } .qa li::marker { font-weight: 700; color: #17457a; }
+</style>
+</head>
+<body>
+
+<h1>Ôn bảo vệ: hệ thống nhận diện biển báo giao thông</h1>
+<p class="mo">Dùng chung cho Hoàn, Thịnh, Minh, Quý, Dưỡng. Phần A để hiểu đề tài, phần B là câu hỏi kèm đáp án. Ít thời gian thì đọc mục 1, mục 5, rồi 15 câu hỏi chung. Hiểu ý rồi nói bằng lời của mình; quên con số thì lật quyển theo số trang.</p>
+
+<div class="phan">A. Hiểu đề tài</div>
+
+<h2 style="margin-top:.6em">1. Ý đồ của đề tài</h2>
+<div class="nho"><h3>Bảy bước, tự nói lại được là nắm được đề tài</h3>
+<ol>
+<li>Muốn máy nhìn ảnh đường phố và cho biết <b>có biển báo nào, ở đâu, ghi số mấy</b>.</li>
+<li>Xem dữ liệu thì thấy cái khó: <b>biển rất nhỏ</b>, hơn một nửa có cạnh dưới 32 điểm ảnh.</li>
+<li>Chọn <b>YOLO11s</b> (học sâu) làm lõi, vì một mô hình vừa tìm vị trí vừa gọi tên biển.</li>
+<li>Thêm <b>xử lý ảnh truyền thống</b> quanh YOLO: làm sáng ảnh tối, theo vết trong video, cắt vùng số để đọc.</li>
+<li>Xây thêm <b>một hệ thống chỉ dùng cách truyền thống</b> để so sánh hai hướng.</li>
+<li><b>Đo rồi mới quyết định</b>: làm sáng ảnh và phóng ảnh có ích nên giữ, bộ xác minh không có ích nên tắt.</li>
+<li>Kết luận: YOLO hơn cách truyền thống nhiều nhất ở khâu <b>tìm biển</b>; khi đã biết vị trí, cách truyền thống gọi tên biển gần bằng YOLO.</li>
+</ol></div>
+<table class="chia">
+<tr><th style="width:24%">Nhóm chọn</th><th>Vì sao</th><th style="width:36%">Bằng chứng</th></tr>
+<tr><td><b>YOLO11s</b></td><td>Tìm và phân loại trong một lần chạy, nhanh khi có GPU</td><td>Phát hiện 18,3 ms mỗi ảnh ở 960 px (GPU RTX 4060)</td></tr>
+<tr><td><b>Chia dữ liệu theo cụm ảnh gần trùng</b></td><td>Ảnh gần giống nhau mà nằm cả ở tập học lẫn tập kiểm thử thì điểm cao giả</td><td>3.889 cụm cảnh, mỗi cụm chỉ nằm trong một tập</td></tr>
+<tr><td><b>Phóng ảnh lên 1280 px</b></td><td>Biển nhỏ chiếm nhiều điểm ảnh hơn, dễ tìm hơn</td><td>Tìm đúng biển dưới 16 px: 63,4% → 73,7%</td></tr>
+<tr><td><b>Chỉ làm sáng khi ảnh tối</b></td><td>Áp cho mọi ảnh thì hại ảnh nhiễu</td><td>Ảnh rất tối: 68,6% → 82,2%</td></tr>
+<tr><td><b>Tắt bộ xác minh</b></td><td>Thêm vào mà không tốt hơn điểm của chính YOLO</td><td>Precision chỉ hơn 0,005, khoảng tin cậy chứa 0</td></tr>
+</table>
+
+<h2>2. Bài toán, đầu vào, đầu ra</h2>
+<table>
+<tr><th style="width:22%">Đầu vào</th><td>Ảnh, video hoặc webcam quay cảnh đường phố</td></tr>
+<tr><th>Đầu ra</th><td>Với mỗi biển: <b>khung bao</b> (vị trí), <b>tên lớp</b> (1 trong 27), <b>điểm tin cậy</b> (0–1), mã biển theo quy chuẩn QCVN; <b>số</b> trên biển tốc độ (km/h) và chiều cao (m) khi đủ rõ</td></tr>
+<tr><th>Riêng video</th><td>Thêm <b>mã theo vết</b>: cùng một biển qua nhiều khung hình thì giữ một mã</td></tr>
+<tr><th>Ví dụ</th><td>Ảnh có biển tròn viền đỏ số 40 → khung quanh biển, "Giới hạn tốc độ", P.127, 40 km/h</td></tr>
+</table>
+<p>Hệ thống ghép ba bài toán của thị giác máy tính:</p>
+<ul>
+<li><b>Phát hiện:</b> biển nằm ở đâu trong ảnh?</li>
+<li><b>Phân loại:</b> đó là biển gì?</li>
+<li><b>Nhận dạng ký tự (OCR):</b> trên biển ghi số, chữ gì?</li>
+</ul>
+<p><b>Cách học:</b> có giám sát, vì mỗi ảnh huấn luyện đã được đánh dấu sẵn khung và tên biển.</p>
+<p><b>Ngoài phạm vi:</b> đèn tín hiệu, vạch kẻ đường, điều khiển xe.</p>
+<figure><img src="hinh/mau_bien.png" alt="Mười hai mẫu biển cắt từ dữ liệu, viền màu theo nhóm biển">
+<figcaption><b>Hình 1.</b> Mẫu biển của 12 lớp. Màu viền là nhóm biển: cam đậm là cấm, vàng là nguy hiểm, xanh đậm là hiệu lệnh, xanh nhạt là chỉ dẫn, xám là "Biển báo khác" (quyển: Hình 2.2, trang 30).</figcaption></figure>
+
+<h2>3. Dữ liệu</h2>
+<p>Nhóm dùng bộ ảnh biển báo Việt Nam <b>có sẵn trên Roboflow</b>. Tác giả bộ này gộp ảnh từ Kaggle và ảnh cuộc thi Zalo AI 2020. Phần của nhóm là kiểm tra, lọc và chia lại.</p>
+<table>
+<tr><th style="width:25%">Bước</th><th>Làm gì</th><th style="width:34%">Kết quả</th></tr>
+<tr><td><b>1. Kiểm tra</b></td><td>Bỏ ảnh lỗi nội dung (12) và ảnh còn biển chưa đánh dấu (55)</td><td>5.453 → 5.386 ảnh</td></tr>
+<tr><td><b>2. Gom ảnh gần trùng</b></td><td>Dùng <b>pHash</b>: đổi mỗi ảnh thành dãy 64 bit; hai dãy lệch nhau từ 6 bit trở xuống thì vào cùng cụm</td><td>3.889 cụm cảnh</td></tr>
+<tr><td><b>3. Gộp lớp hiếm</b></td><td>6 lớp có dưới 60 cụm cảnh gộp thành "Biển báo khác"</td><td>32 → 27 lớp (26 lớp riêng + 1 lớp gộp)</td></tr>
+<tr><td><b>4. Chia tập</b></td><td>Chia 70/15/15 <b>theo cụm</b></td><td>Bảng dưới</td></tr>
+</table>
+<table class="so">
+<tr><th></th><th>Train</th><th>Val</th><th>Test</th><th>Tổng</th></tr>
+<tr><td>Số ảnh</td><td>3.707</td><td>853</td><td>826</td><td>5.386</td></tr>
+<tr><td>Số biển</td><td>9.450</td><td>2.009</td><td>2.017</td><td>13.476</td></tr>
+</table>
+<ul>
+<li><b>Train</b> (huấn luyện): để mô hình học.</li>
+<li><b>Val</b> (xác thực): để chọn, ví dụ chọn trọng số tốt nhất trong 80 vòng học.</li>
+<li><b>Test</b> (kiểm thử): để chấm điểm.</li>
+</ul>
+<h3>Dữ liệu cho thấy điều gì?</h3>
+<ul>
+<li><b>Biển rất nhỏ:</b> 53,7% có cạnh dưới 32 px, 18,3% dưới 16 px. Cách làm tiếp: phóng ảnh lên và chấm điểm riêng theo kích thước.</li>
+<li><b>Lệch số lượng:</b> nhiều nhất là Giới hạn tốc độ (1.705 biển), ít nhất là Chỗ quay xe (76), chênh 22 lần. Cách làm tiếp: xem kết quả từng lớp.</li>
+<li><b>Nhiều biển trên một ảnh:</b> trung bình 2,5 biển.</li>
+</ul>
+
+<h2>4. Ý tưởng: hai hướng tiếp cận</h2>
+<table>
+<tr><th style="width:21%"></th><th>Thị giác máy tính truyền thống (CV)</th><th>Học sâu (DL)</th></tr>
+<tr><td><b>Ý tưởng</b></td><td>Người chọn sẵn dấu hiệu: màu, hình dạng, hướng nét. Máy chỉ học cách phân loại từ các dấu hiệu đó</td><td>Cho máy xem hàng nghìn biển, máy tự rút ra dấu hiệu</td></tr>
+<tr><td><b>Mạnh</b></td><td>Dễ giải thích, chạy được trên CPU</td><td>Chịu được cảnh phức tạp, biển nhỏ, nhiều màu</td></tr>
+<tr><td><b>Yếu</b></td><td>Ánh sáng đổi là màu đổi; áo đỏ dễ bị nhận nhầm là biển</td><td>Cần nhiều dữ liệu có nhãn, cần GPU để nhanh</td></tr>
+<tr><td><b>Trong đề tài</b></td><td>Hệ thống đối chứng, và các khâu phụ trợ quanh YOLO</td><td>YOLO11s tìm biển, VietOCR đọc số</td></tr>
+</table>
+<div class="nho"><p><b>Đề tài có hai hệ thống.</b> <b>Hệ thống chính</b> lấy YOLO11s làm lõi, dùng trong sản phẩm. <b>Hệ thống đối chứng</b> chỉ dùng cách truyền thống, xây ra để so sánh. Khi nói luôn nêu rõ đang nói về hệ thống nào.</p></div>
+<h3>Từ hay gặp trong các mục sau</h3>
+<table>
+<tr><th style="width:27%">Từ</th><th>Nghĩa</th></tr>
+<tr><td><b>Điểm ảnh (px)</b></td><td>Ô màu nhỏ nhất của ảnh. Biển 16 px nghĩa là cạnh chỉ khoảng 16 ô.</td></tr>
+<tr><td><b>Nhãn</b></td><td>Đáp án người đánh dấu sẵn: khung quanh biển và tên biển</td></tr>
+<tr><td><b>Lớp</b></td><td>Một loại biển, ví dụ "Cấm đỗ xe"</td></tr>
+<tr><td><b>Trọng số</b></td><td>Các con số bên trong mô hình, được chỉnh dần khi học</td></tr>
+<tr><td><b>Epoch</b></td><td>Một lượt học qua toàn bộ tập train</td></tr>
+<tr><td><b>Suy luận</b></td><td>Dùng mô hình đã học xong để đoán trên ảnh mới</td></tr>
+<tr><td><b>Ngưỡng điểm</b></td><td>Mức tối thiểu để hiện kết quả; hệ thống dùng 0,25</td></tr>
+</table>
+
+<h2 class="sang">5. Pipeline của hệ thống chính</h2>
+<p><b>Pipeline</b> là chuỗi các khâu nối nhau, đầu ra của khâu trước là đầu vào của khâu sau.</p>
+<figure><img src="hinh/pipeline.png" alt="Sơ đồ pipeline: đầu vào, đánh giá chất lượng, tăng cường, YOLO11s, bộ xác minh, theo vết, đọc số, kết quả">
+<figcaption><b>Hình 2.</b> Pipeline của hệ thống chính (quyển: Hình 2.6, trang 34). Khung nét đứt là khâu đang tắt.</figcaption></figure>
+<table>
+<tr><th style="width:25%">Khâu</th><th style="width:20%">Nhận</th><th>Làm gì</th><th style="width:20%">Trả</th></tr>
+<tr><td><b>1. Đánh giá chất lượng</b></td><td>Ảnh gốc</td><td>Đo độ sáng, tương phản, độ nét</td><td>Cần xử lý hay không</td></tr>
+<tr><td><b>2. Tăng cường ảnh</b></td><td>Ảnh kém</td><td>Làm sáng, tăng tương phản; ảnh tốt đi thẳng qua</td><td>Ảnh dễ nhìn hơn</td></tr>
+<tr><td><b>3. YOLO11s</b></td><td>Ảnh</td><td>Tìm biển và gọi tên</td><td>Khung, lớp, điểm</td></tr>
+<tr><td><b>4. Bộ xác minh</b> (tắt)</td><td>Từng khung</td><td>Kiểm lại bằng màu, hình dạng</td><td>Giữ hoặc bỏ</td></tr>
+<tr><td><b>5. Theo vết</b> (video)</td><td>Khung qua nhiều hình</td><td>Nối các khung của cùng một biển</td><td>Mã biển, nhãn ổn định</td></tr>
+<tr><td><b>6. Đọc số, chữ</b></td><td>Vùng biển</td><td>Cắt vùng số, đọc, kiểm tra hợp lệ</td><td>40 km/h; 2,0 m</td></tr>
+</table>
+<p>Với <b>ảnh</b>, các khâu chạy lần lượt và bỏ qua theo vết. Với <b>video</b>, đọc chữ chạy nền theo từng biển để không làm chậm việc tìm biển.</p>
+
+<h2>6. Phương pháp ở từng khâu</h2>
+<h3>YOLO11s: tìm và gọi tên biển</h3>
+<p><b>YOLO</b> (You Only Look Once) là một mạng nơ-ron nhìn cả ảnh <b>một lần</b> rồi trả về mọi khung cùng tên lớp. YOLO11 là phiên bản năm 2024 của Ultralytics, chữ <b>s</b> là cỡ nhỏ, khoảng 9,4 triệu tham số. Mạng có ba phần:</p>
+<ul>
+<li><b>Backbone:</b> rút đặc trưng từ ảnh, từ nét và góc đến hình dạng.</li>
+<li><b>Neck:</b> trộn đặc trưng ở nhiều độ phân giải, để thấy cả biển nhỏ lẫn biển lớn.</li>
+<li><b>Head:</b> đưa ra khung, lớp và điểm.</li>
+</ul>
+<p>Một biển có thể bị khoanh nhiều khung chồng nhau; bước <b>NMS</b> giữ khung điểm cao nhất, bỏ các khung trùng.</p>
+<p><b>Huấn luyện:</b> bắt đầu từ mô hình đã học sẵn trên bộ ảnh COCO, rồi cho học tiếp trên biển báo Việt Nam. Cách này gọi là <b>fine-tune</b> (tinh chỉnh), cần ít dữ liệu hơn học từ đầu. Ảnh học 960 px, 80 epoch (80 lượt qua tập train), hết 2 giờ 52 phút trên Colab. <b>Tắt lật ngang</b>, vì lật ảnh thì "cấm rẽ trái" thành "cấm rẽ phải".</p>
+
+<h3>Tăng cường ảnh thích nghi: cứu ảnh tối</h3>
+<ul>
+<li><b>Gamma:</b> nâng sáng, vùng tối được nâng nhiều hơn vùng sáng.</li>
+<li><b>CLAHE:</b> tăng tương phản theo từng ô nhỏ của ảnh. Nhóm chỉ áp lên kênh độ sáng nên màu biển ít bị lệch.</li>
+<li><b>Thích nghi:</b> đo trước, chỉ xử lý khi ảnh tối hoặc tương phản thấp. Trên tập test gốc chỉ 2,8% ảnh bị xử lý.</li>
+<li><b>Lọc song phương:</b> dành cho ảnh nhiễu, làm mịn mà giữ biên. Khâu này chưa được kích hoạt trong thí nghiệm ảnh xấu nên chưa có bằng chứng về tác dụng.</li>
+</ul>
+
+<h3>Theo vết: giữ một mã cho một biển trong video</h3>
+<ol>
+<li><b>Kalman</b> đoán vị trí của biển ở khung hình sau.</li>
+<li><b>Hungarian</b> ghép khung vừa tìm được với vị trí đã đoán, sao cho tổng độ chồng lấn lớn nhất.</li>
+<li><b>Bỏ phiếu</b> trên 10 lần thấy gần nhất để chọn tên, nên tên biển đỡ nhảy qua lại.</li>
+</ol>
+
+<h3>Đọc số và chữ</h3>
+<p>Cắt vùng số bên trong viền đỏ → phóng to → <b>VietOCR</b> (mô hình đọc chữ tiếng Việt có sẵn) đọc → kiểm tra có hợp lệ không. Tốc độ phải thuộc danh sách từ 5 đến 120 km/h, chiều cao từ 1,5 đến 6 m. Đọc chưa chắc thì <b>để trống, không đoán</b>, vì báo sai tốc độ nguy hiểm hơn không báo.</p>
+
+<h3>Hệ thống đối chứng: chỉ dùng cách truyền thống</h3>
+<ol>
+<li><b>Màu:</b> đổi ảnh sang HSV, giữ các vùng đỏ, xanh, vàng.</li>
+<li><b>Hình dạng:</b> giữ vùng gần tròn, tam giác, chữ nhật. Đây là các "ứng viên".</li>
+<li><b>Đặc trưng:</b> biến mỗi ứng viên thành 388 con số. <b>HOG</b> (324 số) tả hướng của các nét; <b>histogram màu</b> (64 số) tả màu nào nhiều.</li>
+<li><b>SVM:</b> bộ phân loại dựa vào 388 số đó để gọi tên biển, hoặc trả lời "đây là nền".</li>
+</ol>
+<figure><img src="hinh/cv_buoc.png" alt="Các bước của hệ thống đối chứng trên một ảnh: mặt nạ màu, 15 ứng viên, 3 biển">
+<figcaption><b>Hình 3.</b> Hệ thống đối chứng trên một ảnh: tách màu → 15 ứng viên → còn 3 kết quả, trong đó áo đỏ bị nhận nhầm thành "Cấm đỗ xe" (quyển: Hình 2.10, trang 42).</figcaption></figure>
+<p><b>HSV</b> tách màu sắc (H) khỏi độ sáng (V), nên chọn "vùng màu đỏ" dễ hơn RGB. <b>SIFT</b> là cách tả ảnh bằng các điểm nổi bật, nhóm thử thêm và thấy kém HOG: biển báo phẳng, ít chi tiết nên có quá ít điểm.</p>
+
+<h3>Bộ xác minh: thử rồi tắt</h3>
+<p>Ý định ban đầu là dùng <b>LightGBM</b> (nhiều cây quyết định học nối tiếp) xem lại màu, hình dạng của từng khung YOLO để loại khung sai. Kết quả đo không hơn điểm có sẵn của YOLO nên nhóm tắt. Đây là <b>kết quả âm</b>, cứ nói thẳng: nhóm đo rồi mới quyết định.</p>
+
+<h2>7. Chấm điểm thế nào?</h2>
+<p><b>IoU</b> đo hai khung chồng nhau bao nhiêu: phần giao chia cho phần hợp. Hai khung cùng diện tích 100, giao nhau 60: IoU = 60 / (100 + 100 − 60) = 0,43. Nhóm tính là đúng khi <b>đúng tên lớp và IoU từ 0,5 trở lên</b>.</p>
+<table>
+<tr><th style="width:23%">Thước đo</th><th>Trả lời câu hỏi</th><th style="width:38%">Ví dụ: 10 biển thật, máy khoanh 12, đúng 8</th></tr>
+<tr><td><b>Precision</b> (P)</td><td>Máy báo ra thì đúng bao nhiêu?</td><td>8/12 = 66,7%</td></tr>
+<tr><td><b>Recall</b> (R)</td><td>Biển thật thì tìm được bao nhiêu?</td><td>8/10 = 80%</td></tr>
+<tr><td><b>F1</b></td><td>Cân bằng P và R</td><td>2·P·R / (P + R) = 72,7%</td></tr>
+<tr><td><b>mAP@50</b></td><td>Chất lượng chung khi xét mọi ngưỡng điểm, trung bình các lớp, IoU 0,5</td><td>Của YOLO11s: khoảng 0,89–0,91 (đo ở 960 px)</td></tr>
+<tr><td><b>Accuracy</b></td><td>Gọi tên đúng bao nhiêu biển?</td><td>Chỉ dùng khi so sánh riêng khâu phân loại</td></tr>
+</table>
+<p><b>Khoảng tin cậy 95%</b> cho biết con số có thể dao động đến đâu. Khoảng của mức chênh lệch mà chứa số 0 thì chưa kết luận được bên nào hơn.</p>
+
+<h2>8. Kết quả</h2>
+<div class="nho"><p><b>Hệ thống chính trên tập test:</b> precision <b>86,2%</b>, recall <b>91,7%</b>, F1 <b>88,9%</b> (ngưỡng điểm 0,25; quyển: Bảng 3.8, trang 60). Nói dễ hiểu: 100 biển có trong ảnh thì tìm đúng khoảng 92; 100 khung máy báo ra thì khoảng 86 khung đúng.</p></div>
+
+<h3>Kết quả 1: phóng ảnh giúp thấy biển nhỏ</h3>
+<table class="so">
+<tr><th>Cách chạy (cùng một mô hình)</th><th>Precision</th><th>Recall</th><th>Recall biển &lt; 16 px</th></tr>
+<tr><td>960 px</td><td>86,1%</td><td>89,3%</td><td>63,4%</td></tr>
+<tr><td><b>1280 px (đang dùng)</b></td><td><b>86,1%</b></td><td><b>91,7%</b></td><td><b>73,7%</b></td></tr>
+<tr><td>960 px + cắt ô 640</td><td>74,9%</td><td>93,2%</td><td>78,4%</td></tr>
+</table>
+<p>1280 px tìm được nhiều biển nhỏ hơn mà precision giữ nguyên, chỉ chậm thêm khoảng 15%. Cắt ảnh thành ô tìm được nhiều nhất nhưng báo sai nhiều hơn và chậm gấp 2,5 lần, nên chỉ để làm tùy chọn (quyển: Bảng 3.4, trang 51).</p>
+
+<h3>Kết quả 2: làm sáng đúng lúc giúp ảnh tối</h3>
+<figure><img src="hinh/anh_xau.png" alt="Biểu đồ recall trên ảnh gốc, tối, rất tối, nhiễu và mờ với ba cách xử lý">
+<figcaption><b>Hình 4.</b> Recall trên ảnh bị làm xấu (quyển: Hình 3.5, trang 53). Cột xám: không xử lý. Cột xanh: cách của nhóm. Cột vàng: ảnh nào cũng xử lý.</figcaption></figure>
+<p>Ảnh rất tối: 68,6% → 82,2%. Nhìn nhóm "Nhiễu": ảnh nào cũng xử lý thì recall tụt từ 79,9% xuống 70,6%, vì CLAHE khuếch đại cả nhiễu. Vì thế phải đo chất lượng trước. Đổi lại, cách của nhóm bỏ sót một phần ảnh tối nên thấp hơn cột vàng ở hai nhóm ảnh tối.</p>
+
+<h3>Kết quả 3: truyền thống so với học sâu</h3>
+<table class="so">
+<tr><th>Gọi tên 2.017 biển test</th><th>Accuracy</th></tr>
+<tr><td>SIFT + SVM</td><td>71,1%</td></tr>
+<tr><td>HOG + SVM</td><td>88,8%</td></tr>
+<tr><td>HOG + màu + SVM</td><td>91,0%</td></tr>
+<tr><td><b>YOLO11s</b></td><td><b>92,4%</b></td></tr>
+</table>
+<p><b>Điều kiện phải nói kèm:</b> các cách truyền thống được <b>cho sẵn vị trí biển</b>, còn YOLO phải tự tìm. Khi tự tìm trên cùng một ảnh có 16 biển được đánh dấu, YOLO trả 22 khung (gồm cả biển ở xa chưa được đánh dấu và vài khung trùng), hệ thống đối chứng chỉ 8. Đây là ảnh minh họa; báo cáo chưa có precision, recall của hệ thống đối chứng trên cả tập test. Điểm yếu của cách truyền thống nằm ở khâu tìm biển (quyển: Bảng 3.6, trang 55; Hình 3.9, trang 58).</p>
+<p><b>Vì sao accuracy 92,4% lại cao hơn recall 91,7%?</b> Hai phép đo khác nhau. Phép so sánh này xét cả các khung điểm rất thấp (từ 0,001); recall của hệ thống chỉ tính khung được hiển thị (từ 0,25).</p>
+<h3>Lớp nào yếu nhất?</h3>
+<table class="so">
+<tr><th>Lớp (val + test, 960 px)</th><th>Recall</th><th>Nguyên nhân</th></tr>
+<tr><td>Vạch sang đường cho người đi bộ</td><td>57%</td><td>Hơn nửa số biển dưới 16 px</td></tr>
+<tr><td>Giới hạn chiều cao</td><td>68%</td><td>Nhiều biển dưới 16 px</td></tr>
+<tr><td>Biển chỉ dẫn hướng đi</td><td>70%</td><td>Nhãn gốc gộp hai kiểu biển khác nhau</td></tr>
+</table>
+<p>24 trong 27 lớp có recall từ 81% trở lên (quyển: Hình 3.2, trang 50).</p>
+
+<h3>Tốc độ</h3>
+<p>Có GPU: 22,5 ms mỗi ảnh, tính đến hết khâu tìm biển, chưa gồm đọc chữ. Chỉ có CPU: 0,9–1,6 giây mỗi ảnh gồm cả đọc chữ; webcam 3,5–9,3 hình mỗi giây (quyển: Bảng 3.10, trang 61).</p>
+
+<h2>9. Kết luận và giới hạn</h2>
+<table>
+<tr><th style="width:50%">Đã cho thấy</th><th>Chưa kết luận được</th></tr>
+<tr><td>Hệ thống chạy từ đầu đến cuối với ảnh, video, webcam</td><td>Đọc số chính xác bao nhiêu: dữ liệu không có nhãn chữ nên chỉ xem qua ví dụ</td></tr>
+<tr><td>Phóng ảnh giúp biển nhỏ, làm sáng đúng lúc giúp ảnh tối, đều không cần thêm dữ liệu</td><td>Theo vết ổn định đến đâu: chưa có video đường phố thật để đo</td></tr>
+<tr><td>Đặc trưng thủ công gọi tên biển tốt khi đã biết vị trí</td><td>Tốt trên đường mới: ở nhóm ảnh khác tập train nhất, recall còn 80,5%, precision 74,9%</td></tr>
+</table>
+<p><b>Giới hạn khác:</b> ảnh tối là ảnh giả lập, chưa phải ảnh đêm thật; YOLO mới huấn luyện một lần; dùng tập test khi chọn 1280 px và khi tắt bộ xác minh, riêng 1280 px đã đo lại trên tập val và cho cùng kết luận.</p>
+<p><b>Làm tiếp:</b> thu ảnh ở tuyến đường mới, đánh nhãn chữ để đo khâu đọc, đo theo vết trên video thật.</p>
+
+<h2>10. Trình bày: slide rồi demo web</h2>
+<p>Nói theo mạch vấn đề → dữ liệu → cách làm → kết quả. Đừng đưa YOLO ra ngay từ đầu.</p>
+<table class="chia">
+<tr><th style="width:27%">Phần slide</th><th>Ý phải nói được</th><th style="width:17%">Gợi ý người nói</th></tr>
+<tr><td><b>1. Bài toán</b></td><td>Đầu vào, đầu ra; khó vì biển nhỏ, ảnh tối, nền nhiều màu</td><td>Quý</td></tr>
+<tr><td><b>2. Dữ liệu</b></td><td>Bộ có sẵn, nhóm lọc và chia theo cụm; hơn nửa số biển dưới 32 px</td><td>Dưỡng</td></tr>
+<tr><td><b>3. Pipeline</b></td><td>Đi một vòng theo Hình 2; có thêm hệ thống đối chứng</td><td>Hoàn</td></tr>
+<tr><td><b>4. YOLO, theo vết, đọc số</b></td><td>Vì sao YOLO, fine-tune là gì, vì sao 1280 px</td><td>Minh</td></tr>
+<tr><td><b>5. Tăng cường ảnh</b></td><td>Đo trước, chỉ xử lý khi cần; Hình 4</td><td>Thịnh</td></tr>
+<tr><td><b>6. So sánh, kết quả</b></td><td>91,0% và 92,4% kèm điều kiện; P 86,2%, R 91,7%</td><td>Hoàn</td></tr>
+<tr><td><b>7. Kết luận</b></td><td>Làm được gì, giới hạn gì, chuyển sang demo</td><td>Quý</td></tr>
+</table>
+<h3>Demo web</h3>
+<table>
+<tr><th style="width:27%">Trang</th><th>Thao tác</th><th style="width:36%">Ý cần chỉ ra</th></tr>
+<tr><td><b>Pipeline hệ thống</b></td><td>Chạy ảnh "Biển có số 1"</td><td>Kết quả từng khâu, đọc ra 40 km/h</td></tr>
+<tr><td><b>Học sâu (YOLO11)</b></td><td>Ảnh "Nhiều biển nhỏ 1", đổi 960 sang 1280</td><td>Cùng mô hình, thêm biển nhỏ được tìm thấy</td></tr>
+<tr><td><b>Học sâu (YOLO11)</b></td><td>Chọn "Tối", kéo gamma lên 3,5, tắt rồi bật tăng cường. Thử trước để chọn ảnh thấy rõ khác biệt</td><td>Làm sáng thì tìm lại được biển</td></tr>
+<tr><td><b>So sánh CV ↔ DL</b></td><td>Ảnh "Nhiều biển 1"</td><td>YOLO tìm được nhiều hơn hẳn hệ thống đối chứng</td></tr>
+</table>
+<ul>
+<li>Mỗi lần chỉ đổi <b>một</b> công tắc. Chạy thử cả bốn bước trên đúng máy sẽ dùng, trước giờ bảo vệ.</li>
+<li>Mở web sớm vì mô hình nạp mất khoảng 11 giây. Web chạy được khi mất mạng.</li>
+<li>Web lỗi thì mở quyển: trang 63–66 có ảnh chụp bốn trang demo.</li>
+<li>Máy đọc sai hoặc để trống số: nói đúng thiết kế, chưa chắc thì để trống.</li>
+</ul>
+
+<div class="phan">B. Câu hỏi và đáp án</div>
+<p>Đọc câu hỏi, tự trả lời thành lời, rồi mới nhìn đáp án. Trả lời 1–2 câu rồi dừng.</p>
+<h2>11. Cả nhóm phải trả lời được</h2>
+<ol class="qa">
+<li><b>Đề tài làm gì?</b>Tìm biển báo trong ảnh, video, webcam; cho biết vị trí, tên biển và đọc số khi đủ rõ.</li>
+<li><b>Đầu vào, đầu ra là gì?</b>Vào là ảnh hoặc video. Ra là khung, tên trong 27 lớp, điểm tin cậy, mã QCVN và số km/h hoặc m.</li>
+<li><b>Pipeline gồm những khâu nào?</b>Đánh giá chất lượng → làm sáng nếu cần → YOLO11s tìm biển → theo vết nếu là video → đọc số.</li>
+<li><b>Dữ liệu lấy ở đâu, nhóm có tự thu không?</b>Lấy bộ có sẵn trên Roboflow. Nhóm kiểm tra, lọc, gộp lớp hiếm và chia lại, còn 5.386 ảnh, 27 lớp.</li>
+<li><b>Vì sao dùng YOLO11s?</b>Một mô hình vừa tìm vị trí vừa gọi tên, nhanh khi có GPU, có sẵn trọng số để học tiếp. Bản s nhỏ, hợp với máy của nhóm; nhóm chưa so với các cỡ khác.</li>
+<li><b>YOLO có sẵn, vậy nhóm làm được gì?</b>Huấn luyện tiếp trên biển báo Việt Nam, ghép thành hệ thống hoàn chỉnh, xây hệ thống đối chứng để so sánh, và đo xem làm sáng ảnh, phóng ảnh, bộ xác minh có ích hay không.</li>
+<li><b>Phần nào là xử lý ảnh truyền thống, phần nào là học sâu?</b>Học sâu: YOLO11s, VietOCR. Truyền thống: đo chất lượng, làm sáng, theo vết, cắt vùng số và hệ thống đối chứng.</li>
+<li><b>Kết quả bao nhiêu?</b>Precision 86,2%, recall 91,7% trên tập test. Riêng YOLO11s có mAP@50 khoảng 0,89–0,91 khi chạy ở 960 px.</li>
+<li><b>Precision khác recall thế nào?</b>Precision: máy báo ra thì đúng bao nhiêu. Recall: biển thật thì tìm được bao nhiêu.</li>
+<li><b>Điểm tin cậy 0,9 có phải đúng 90% không?</b>Không. Đó là điểm của mô hình, dùng để lọc khung. Dưới 0,25 thì không hiển thị.</li>
+<li><b>Học sâu hơn cách truyền thống bao nhiêu?</b>Gọi tên biển: 92,4% so với 91,0%, dù cách truyền thống được cho sẵn vị trí. Khi phải tự tìm biển, trên các ảnh minh họa học sâu tìm được nhiều hơn rõ.</li>
+<li><b>Máy nhận kém nhất loại biển nào, vì sao?</b>Vạch sang đường cho người đi bộ, recall 57%, vì hơn nửa số biển loại này dưới 16 px. Từ 16 px trở lên thì tìm được hết.</li>
+<li><b>Hạn chế lớn nhất?</b>Chưa đo được độ chính xác đọc số và theo vết, chưa có ảnh từ tuyến đường mới, biển dưới 16 px vẫn sót nhiều.</li>
+<li><b>Dùng cho xe thật được chưa?</b>Chưa. Cần thử trên video thật ở nhiều điều kiện và cập nhật danh mục theo QCVN 41:2024; danh mục hiện lập theo bản 2019.</li>
+<li><b>Có dùng AI hỗ trợ không?</b>Trả lời đúng thực tế: AI giúp phần nào, nhóm kiểm lại ra sao. Cả nhóm thống nhất câu này trước khi vào phòng.</li>
+</ol>
+
+<h2>12. Câu hỏi theo phân công</h2>
+<p class="mo">Theo bảng phân công trong quyển. Mỗi người còn cần một câu chuyện thật của mình: làm phần nào, khó nhất ở đâu, xử lý ra sao.</p>
+<h3>Hoàn: kiến trúc, ghép pipeline, hệ thống đối chứng, bộ xác minh, thí nghiệm, báo cáo, slide</h3>
+<ol class="qa" start="16">
+<li><b>Vì sao xây thêm hệ thống đối chứng?</b>Để biết học sâu hơn cách truyền thống ở khâu nào. Kết quả: hơn chủ yếu ở khâu tìm biển.</li>
+<li><b>HOG và SVM là gì?</b>HOG tả hướng các nét trong vùng ảnh thành dãy số. SVM học ranh giới giữa các lớp từ những dãy số đó.</li>
+<li><b>So sánh như vậy có công bằng không?</b>Cách truyền thống được lợi vì cho sẵn vị trí. Nhóm so thêm trên 1.956 biển YOLO tìm thấy: 92,0% so với 95,3%.</li>
+<li><b>Bật bộ xác minh thì precision tăng lên 94,6%, sao lại tắt?</b>Vì recall giảm từ 89,3% xuống 84,1%, riêng biển dưới 16 px từ 63,4% xuống 52,6%. F1 có tăng nhẹ (87,6% lên 89,1%), nhưng khi giữ cùng recall, precision chỉ hơn 0,005 và khoảng tin cậy chứa 0, nên chưa phải cải thiện thật.</li>
+<li><b>Làm sao biết từng khâu đóng góp bao nhiêu?</b>Bật lần lượt từng khâu rồi đo lại trên cùng tập test. Cách này gọi là ablation (Bảng 3.9, trang 60).</li>
+</ol>
+<h3>Thịnh: tăng cường ảnh, cắt vùng số, giao diện web</h3>
+<ol class="qa" start="21">
+<li><b>Làm sao máy biết ảnh tối?</b>Thu nhỏ ảnh rồi tính độ sáng trung bình, thang 0–1. Dưới 0,30 thì coi là tối và áp gamma cùng CLAHE.</li>
+<li><b>CLAHE là gì?</b>Tăng tương phản theo từng ô nhỏ và có mức giới hạn. Nhóm chỉ áp lên độ sáng để màu biển ít lệch.</li>
+<li><b>Sao không làm sáng mọi ảnh cho đơn giản?</b>Vì hại ảnh nhiễu: recall giảm từ 79,9% xuống 70,6%.</li>
+<li><b>Trên ảnh tối, xử lý mọi ảnh lại cao hơn cách của nhóm, giải thích sao?</b>Ngưỡng 0,30 bỏ sót 20–32% ảnh đã làm tối. Nhóm chấp nhận để không hại ảnh nhiễu và mờ; chỉnh lại ngưỡng là việc làm tiếp.</li>
+<li><b>Vùng số được cắt thế nào?</b>Lấy phần tròn bên trong viền đỏ, khoảng 78% đường kính, phóng to 3 lần rồi đưa cho VietOCR.</li>
+</ol>
+<h3>Minh: YOLO11s, theo vết, VietOCR, API, Docker</h3>
+<ol class="qa" start="26">
+<li><b>Fine-tune là gì, vì sao không học từ đầu?</b>Lấy mô hình đã học trên COCO rồi học tiếp trên biển báo. Nét, góc, hình khối dùng lại được nên cần ít dữ liệu và thời gian hơn.</li>
+<li><b>Học ở 960 px mà chạy ở 1280 px có được không?</b>Được, cùng một mô hình. Đo trên cả val và test đều thấy biển nhỏ được tìm nhiều hơn. Biển lớn giảm nhẹ nên không phóng to mãi.</li>
+<li><b>Mô hình có quá khớp không?</b>Chưa thấy dấu hiệu: sai số trên val không tăng trở lại, điểm val và test gần nhau (Hình 3.1, trang 48). Hai tập này cùng nguồn; ở nhóm ảnh khác train nhất, recall còn 80,5%.</li>
+<li><b>Theo vết làm thế nào?</b>Kalman đoán vị trí ở khung sau, Hungarian ghép với khung vừa tìm được, rồi bỏ phiếu tên trên 10 lần thấy gần nhất.</li>
+<li><b>API và Docker để làm gì?</b>API nhận ảnh từ web, chạy pipeline rồi trả kết quả. Docker đóng gói cả hệ thống để máy nào cũng chạy giống nhau, kể cả khi mất mạng.</li>
+</ol>
+<h3>Quý: kiểm tra kết quả đọc, nội dung biển báo, báo cáo, slide</h3>
+<ol class="qa" start="31">
+<li><b>VietOCR đọc xong thì làm gì tiếp?</b>Tách số bằng biểu thức chính quy rồi kiểm tra hợp lệ: tốc độ thuộc danh sách 5–120 km/h, chiều cao 1,5–6 m.</li>
+<li><b>Máy đọc ra 45 km/h thì sao?</b>45 không có trong danh sách hợp lệ nên bỏ. Nhóm không tự sửa thành 40 hay 50 vì như vậy là đoán.</li>
+<li><b>Đọc số chính xác bao nhiêu phần trăm?</b>Chưa đo được vì dữ liệu không có nhãn chữ. Trên ảnh test đã đọc đúng các ví dụ 40, 60 km/h và 2,0 m.</li>
+<li><b>27 lớp gồm những nhóm biển nào?</b>Biển cấm, nguy hiểm, hiệu lệnh, chỉ dẫn, và một lớp "Biển báo khác". Web hiện tên tiếng Việt và mã QCVN.</li>
+<li><b>Tóm tắt báo cáo?</b>Chương 1 là lý thuyết, Chương 2 là dữ liệu và phương pháp, Chương 3 là kết quả, demo và thảo luận.</li>
+</ol>
+<h3>Dưỡng: dữ liệu, giao diện web, ảnh làm xấu, đo tốc độ, kiểm thử</h3>
+<ol class="qa" start="36">
+<li><b>Đã xử lý dữ liệu thế nào?</b>Bỏ 67 ảnh có vấn đề, gom ảnh gần trùng, gộp 6 lớp hiếm, rồi chia 70/15/15 theo cụm.</li>
+<li><b>Vì sao không chia ngẫu nhiên từng ảnh?</b>Các ảnh chụp liền nhau gần như giống hệt. Chia ngẫu nhiên thì test chứa ảnh gần trùng với train, điểm sẽ cao giả. Đó là rò rỉ dữ liệu.</li>
+<li><b>Làm sao biết hai ảnh gần trùng?</b>Dùng pHash: tóm tắt bố cục mỗi ảnh thành 64 bit. Lệch nhau từ 6 bit trở xuống thì coi là gần trùng.</li>
+<li><b>Vì sao gộp 6 lớp?</b>Mỗi lớp có dưới 60 cụm cảnh, quá ít để học và chấm điểm đáng tin. "Biển báo khác" chỉ gồm 6 loại đó, chưa nhận được mọi biển lạ.</li>
+<li><b>Ảnh tối, nhiễu, mờ lấy ở đâu?</b>Tạo từ 826 ảnh test bằng công thức làm tối, thêm nhiễu, làm mờ chuyển động. Đây là ảnh giả lập.</li>
+<li><b>Trang dữ liệu trên web cho xem gì?</b>Cách chia tập, số biển của 27 lớp, kích thước biển, số biển trên mỗi ảnh và kết quả kiểm tra dữ liệu.</li>
+</ol>
+
+<h2>13. Khi gặp khó</h2>
+<table>
+<tr><th style="width:36%">Gặp phải</th><th>Cách xử lý</th></tr>
+<tr><td>Hỏi phần của bạn khác</td><td>Nêu ý chính theo mục 5, rồi mời bạn phụ trách bổ sung</td></tr>
+<tr><td>Không biết câu trả lời</td><td>Nói phần mình chắc, nói rõ phần chưa chắc, đừng đoán số</td></tr>
+<tr><td>Chỉ một hình, hỏi nói gì</td><td>Nêu hai trục hoặc thứ tự các ô, chỉ chỗ cao nhất hoặc thấp nhất, rồi nêu kết luận</td></tr>
+<tr><td>"Kết quả này chưa tốt"</td><td>Đồng ý phần đúng, nêu nguyên nhân (biển quá nhỏ, dữ liệu cùng nguồn) và hướng làm tiếp</td></tr>
+</table>
+<h3>Lật quyển ở đâu?</h3>
+<table>
+<tr><th style="width:36%">Cần tìm</th><th>Chỗ trong quyển</th></tr>
+<tr><td>Các bước xử lý dữ liệu</td><td>Hình 2.3 và Bảng 2.1, trang 31</td></tr>
+<tr><td>Pipeline</td><td>Hình 2.6, trang 34</td></tr>
+<tr><td>Cấu hình huấn luyện YOLO11s</td><td>Bảng 2.3, trang 39</td></tr>
+<tr><td>Hệ thống đối chứng</td><td>Hình 2.9, trang 41; Hình 2.10, trang 42</td></tr>
+<tr><td>Kết quả YOLO11s</td><td>Bảng 3.2, trang 48; theo kích thước: Bảng 3.3, trang 49</td></tr>
+<tr><td>Biển nhỏ; ảnh tối</td><td>Bảng 3.4, trang 51; Bảng 3.5, trang 53</td></tr>
+<tr><td>So sánh truyền thống và học sâu</td><td>Bảng 3.6, trang 55</td></tr>
+<tr><td>Kết quả hệ thống; tốc độ</td><td>Bảng 3.8, trang 60; Bảng 3.10, trang 61</td></tr>
+<tr><td>Hạn chế; kết luận</td><td>Mục 3.11.3, trang 67; Kết luận, trang 68</td></tr>
+</table>
+</body>
+</html>
