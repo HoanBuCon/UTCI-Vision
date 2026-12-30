@@ -111,6 +111,9 @@ users.cs.duke.edu không kết nối được, link.springer.com trả 503, IEEE
 Còn lại: `roboflow_dataset` chỉ có trang gốc, Cloudflare có thể yêu cầu xác minh khi mở; `cu2024vietnamese` là liên kết tải PDF
 trực tiếp từ tạp chí.
 
+Rà soát 30/12/2026 (lần 5): mọi liên kết mở đúng bài; `roboflow_dataset` vẫn cần xác minh trình duyệt. QCVN 41:2019 và
+41:2024 được dẫn nguồn bằng chú thích chân trang ở Mục 2.1.1, không đưa lại vào danh mục tài liệu.
+
 ## Phát hiện khi xác thực
 
 - QCVN 41:2019/BGTVT đã được thay thế bởi QCVN 41:2024/BGTVT (TT 51/2024/TT-BGTVT, hiệu lực 01/01/2025) → ghi ở Hạn chế.

@@ -4,7 +4,7 @@
 \label{app:code}
 
 \section{Tổ chức mã nguồn}
-Mã nguồn được công bố tại \url{https://github.com/HoanBuCon/UTCI-Vision}. Thư viện lõi của hệ thống chứa từng khâu của pipeline dưới dạng một mô-đun; các script chạy thí nghiệm và công cụ dữ liệu nằm trong \texttt{scripts/} (Bảng~\ref{tab:code_structure}). Dữ liệu, trọng số và video không được đưa vào kho mã; chúng được tạo lại hoặc tải theo hướng dẫn ở Mục~\ref{sec:reproduce}.
+Mã nguồn được công bố tại \url{https://gitlab.com/hoanbucon/utci-vision}. Thư viện lõi của hệ thống chứa từng khâu của pipeline dưới dạng một mô-đun; các script chạy thí nghiệm và công cụ dữ liệu nằm trong \texttt{scripts/} (Bảng~\ref{tab:code_structure}). Dữ liệu, trọng số và video không được đưa vào kho mã; chúng được tạo lại hoặc tải theo hướng dẫn ở Mục~\ref{sec:reproduce}.
 
 \begin{table}[H]
 \centering
@@ -75,7 +75,7 @@ elif color == "blue" and 4 <= vertices <= 6 and 0.5 <= aspect <= 3.0 and solidit
 
 \paragraph{Cài đặt.} Cần Python 3.11 trở lên, Node.js và (tuỳ chọn) GPU NVIDIA. Các lệnh chính:
 \begin{lstlisting}[language=bash]
-git clone https://github.com/HoanBuCon/UTCI-Vision.git && cd UTCI-Vision
+git clone -b develop https://gitlab.com/hoanbucon/utci-vision.git && cd utci-vision
 make env && make venv          # .env (custom ports) and virtual environment
 # install torch matching the GPU / CPU, then:
 make install && make check-env
@@ -95,7 +95,7 @@ make install && make check-env
 \textbf{Kết quả} & \textbf{\normalfont Lệnh} \\
 \midrule
 Bảng~\ref{tab:baseline}, \ref{tab:size_s1}; Hình~\ref{fig:per_class}, \ref{fig:similarity} & python scripts/analyze\_run.py \\ \hline
-Bảng~\ref{tab:t3}; Hình~\ref{fig:t3} & python scripts/evaluate.py small \\ \hline
+Bảng~\ref{tab:t3}; Hình~\ref{fig:t3} & python scripts/evaluate.py small [-{}-split val] \\ \hline
 Bảng~\ref{tab:t4}; Hình~\ref{fig:t4} & python scripts/enhance\_robustness.py \\ \hline
 Bảng~\ref{tab:e8}; Hình~\ref{fig:e8}, \ref{fig:e8_paired} & python scripts/compare\_traditional\_dl.py \\ \hline
 Bảng~\ref{tab:t1} & python scripts/verifier\_feasibility.py \\ \hline

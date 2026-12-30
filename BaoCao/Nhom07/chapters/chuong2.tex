@@ -10,7 +10,7 @@ Phát hiện biển báo xác định vị trí của biển trong cảnh bằng
 
 Đầu vào là một ảnh màu hoặc một chuỗi khung hình từ video, camera. Trong mỗi ảnh, hệ thống tìm các biển thuộc bộ nhãn đã chọn, xác định vị trí và trả về tên lớp cùng điểm tin cậy. Với biển có chữ hoặc giá trị số, hệ thống đọc thêm nội dung khi vùng ảnh đủ rõ. Với video, các lần quan sát của cùng một biển được gắn cùng mã theo vết để tổng hợp thông tin và hạn chế thông báo lặp.
 
-Ví dụ, khi gặp biển giới hạn tốc độ, đầu ra cần có khung bao, tên lớp và giá trị đọc được, chẳng hạn 40 km/h. Nếu vùng số quá nhỏ, hệ thống vẫn trả kết quả phát hiện và để trống nội dung số. Tên và ý nghĩa hiển thị được tra từ danh mục lớp theo QCVN~41:2019/BGTVT, còn giá trị cụ thể phải được đọc từ ảnh. Hình~\ref{fig:traffic_sign_tasks} minh hoạ thông tin nhận diện mong muốn.
+Ví dụ, khi gặp biển giới hạn tốc độ, đầu ra cần có khung bao, tên lớp và giá trị đọc được, chẳng hạn 40 km/h. Nếu vùng số quá nhỏ, hệ thống vẫn trả kết quả phát hiện và để trống nội dung số. Tên và ý nghĩa hiển thị được tra từ danh mục lớp theo QCVN~41:2019/BGTVT\footnote{Ban hành kèm Thông tư 54/2019/TT-BGTVT: \url{https://hethongphapluat.com/quy-chuan-ky-thuat-quoc-gia-qcvn-41-2019-bgtvt-ve-bao-hieu-duong-bo}. Danh mục lớp của đề tài được lập theo bản 2019. Từ ngày 01/01/2025, bản này được thay bằng QCVN~41:2024/BGTVT: \url{https://luatvietnam.vn/giao-thong/quy-chuan-qcvn-412024-bgtvt-bao-hieu-duong-bo-376856-d3.html}.}, còn giá trị cụ thể phải được đọc từ ảnh. Hình~\ref{fig:traffic_sign_tasks} minh hoạ thông tin nhận diện mong muốn.
 
 \begin{figure}[H]
 \centering
@@ -99,7 +99,7 @@ Quy trình chuẩn bị gồm năm bước (Hình~\ref{fig:data_flow}a):
 \fignote{Độ rộng thanh tỉ lệ với số ảnh (Val và Test được nới tối thiểu để đọc được nhãn). $C$ là tham số điều chuẩn của SVM: $C$ lớn phạt nặng mẫu huấn luyện bị phân loại sai (ranh giới phức tạp, dễ quá khớp), $C$ nhỏ cho phép sai một ít để ranh giới đơn giản hơn; $C\in\{1,10\}$ được chọn trên tập Val.}
 \end{figure}
 
-Bảng~\ref{tab:split} cho số ảnh và số biển sau khi chia. Hình~\ref{fig:data_flow}b cho biết mỗi tập được dùng vào việc gì: tập huấn luyện để học tham số, tập xác thực để chọn epoch của YOLO, chọn tham số $C$ của SVM và học bộ xác minh; tập kiểm thử chỉ dùng cho đánh giá cuối và không tham gia bất kỳ lựa chọn nào.
+Bảng~\ref{tab:split} cho số ảnh và số biển sau khi chia. Hình~\ref{fig:data_flow}b cho biết mỗi tập được dùng vào việc gì: tập huấn luyện để học tham số, tập xác thực để chọn epoch của YOLO, chọn tham số $C$ của SVM và học bộ xác minh; tập kiểm thử không dùng để huấn luyện, chọn epoch hay chọn tham số của mô hình. Hai quyết định về cấu hình hệ thống, gồm kích thước suy luận 1280 px và tắt bộ xác minh, dựa trên thí nghiệm đo trên tập kiểm thử; lựa chọn 1280 px đã được đo lại trên tập xác thực (Mục~\ref{sec:t3}).
 
 \begin{table}[H]
 \centering
