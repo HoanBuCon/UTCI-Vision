@@ -186,7 +186,12 @@ export default function VideoPage() {
           <div className="row-flex">
             {mode === "realtime" &&
               (rt.running ? (
-                <button onClick={rt.stop}>Dừng</button>
+                <>
+                  <button className="btn-primary" onClick={() => rt.setPause(!rt.paused)}>
+                    <Icon name={rt.paused ? "play" : "pause"} size={16} /> {rt.paused ? "Tiếp tục" : "Tạm dừng"}
+                  </button>
+                  <button onClick={rt.stop}>Dừng</button>
+                </>
               ) : (
                 <button className="btn-primary" disabled={!source || jobRunning} onClick={startRealtime}>
                   <Icon name="play" size={16} /> Bắt đầu
@@ -197,7 +202,7 @@ export default function VideoPage() {
                 <Icon name="play" size={16} /> Xử lý và xuất video
               </button>
             )}
-            {rt.running && <span className="badge">{rt.fps.toFixed(1)} FPS xử lý</span>}
+            {rt.running && <span className="badge">{rt.paused ? "Đang tạm dừng" : `${rt.fps.toFixed(1)} FPS xử lý`}</span>}
             <span className="small muted">{settingsLabel(settings, false, true)}</span>
           </div>
         </div>

@@ -61,12 +61,14 @@ function drawResult(canvas: HTMLCanvasElement, frame: Frame, res: DetectResponse
  *  kết quả, nên khi máy chậm hơn tốc độ phát thì các frame ở giữa bị bỏ qua — video vẫn chạy đúng thời gian thực. */
 export function useRealtime() {
   const [running, setRunning] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fps, setFps] = useState(0);
   const [last, setLast] = useState<DetectResponse | null>(null);
   const [seen, setSeen] = useState<Record<number, SeenSign>>({});
   const [ended, setEnded] = useState(false);
   const stopRef = useRef<() => void>(() => {});
+  const pauseRef = useRef<(on: boolean) => void>(() => {});
 
   useEffect(() => () => stopRef.current(), []);
 
@@ -77,6 +79,7 @@ export function useRealtime() {
     setLast(null);
     setFps(0);
     setEnded(false);
+    setPaused(false);
     const { canvas: grab, encode } = makeGrab();
     const ws = new WebSocket(api.streamUrl(o.params));
     ws.binaryType = "arraybuffer";
@@ -84,6 +87,8 @@ export function useRealtime() {
     let frames = 0;
     let t0 = performance.now();
     let sentAt: number | null = null;
+    let hold = false; // người dùng đang tạm dừng
+    let idle = false; // vòng gửi đã nghỉ vì tạm dừng (không còn frame nào chờ kết quả)
 
     const stop = (reason?: string) => {
       if (!alive) return;
@@ -91,6 +96,7 @@ export function useRealtime() {
       ws.close();
       o.cleanup?.();
       setRunning(false);
+      setPaused(false);
       if (reason) setError(reason);
     };
     stopRef.current = () => stop();
@@ -100,6 +106,10 @@ export function useRealtime() {
       if (o.file && video.ended) {
         setEnded(true);
         stop();
+        return;
+      }
+      if (hold) {
+        idle = true;
         return;
       }
       if (!video.videoWidth) {
@@ -115,6 +125,24 @@ export function useRealtime() {
         (blob) => blob && alive && ws.readyState === WebSocket.OPEN && ws.send(blob),
         () => stop("Không mã hoá được frame"),
       );
+    };
+
+    // Tạm dừng: dừng video và ngừng gửi frame nhưng giữ WebSocket, nên mã theo vết và danh sách biển không mất.
+    pauseRef.current = (on) => {
+      if (!alive || on === hold) return;
+      hold = on;
+      setPaused(on);
+      if (on) {
+        video.pause();
+        return;
+      }
+      frames = 0;
+      t0 = performance.now();
+      if (!video.ended) video.play().catch((e: Error) => alive && !hold && stop(`Không phát tiếp được video: ${e.message}`));
+      if (idle) {
+        idle = false;
+        send();
+      }
     };
 
     ws.onopen = send;
@@ -153,5 +181,6 @@ export function useRealtime() {
   }, []);
 
   const stop = useCallback(() => stopRef.current(), []);
-  return { running, error, setError, fps, last, seen, ended, start, stop };
+  const setPause = useCallback((on: boolean) => pauseRef.current(on), []);
+  return { running, paused, error, setError, fps, last, seen, ended, start, stop, setPause };
 }

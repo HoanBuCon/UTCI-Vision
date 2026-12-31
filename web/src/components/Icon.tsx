@@ -18,6 +18,7 @@ const PATHS: Record<string, string> = {
   upload: "M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",
   download: "M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",
   play: "M7 4.5v15l12-7.5z",
+  pause: "M8 5v14M16 5v14",
   arrow: "M5 12h14M13 6l6 6-6 6",
   close: "M6 6l12 12M18 6 6 18",
   expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
